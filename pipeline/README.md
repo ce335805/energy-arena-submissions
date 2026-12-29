@@ -1,4 +1,4 @@
-# Arena: live forecasting for Energy Arena submissions (DE_LU)
+# Pipeline: live forecasting for Energy Arena submissions (DE_LU)
 
 `research/` answers *which model is best* (offline backtests).
 `pipeline/` answers *what is tomorrow's forecast* (live, once per day, before the deadline).
@@ -18,11 +18,20 @@ flowchart LR
 
 ```
 pipeline/
-├── forecasters/   one module per target (load, solar, wind, price): fetch fresh data → features → predict(day)
-├── artifacts/     frozen fitted models + metadata (config, training end date, backtest score)
-├── payloads/      saved JSON payloads per target day, e.g. payloads/2026-12-28/c20.json
-├── scores/        dry-run scores of past payloads vs ENTSO-E actuals (live vs backtest check)
-└── logs/          daily run logs
+├── lake/            data platform: ingest (per source) → bronze, clean → silver (bitemporal), as-of reads,
+│                    catalog.yaml, legacy backfill, export_legacy (bridge silver → data/long for research/)
+├── forecasters/     one module per target (load, solar, wind, price): features → predict(day)
+├── steps/           qa.py (QA gate), score.py (scores from silver truth → data/gold/scores)
+├── schedule/        launchd plists + install.sh (not installed by default)
+├── challenges.yaml  deadlines + information sets per challenge;  qa_rules.yaml  QA thresholds
+├── daily.py         ingest → export → predict → qa → report, one manifest per run (data/gold/runs/<D>/)
+├── submit.py        manual submit of QA-passed stored forecasts, asks [y/N], records data/gold/submissions
+├── report.py        daily review report (md + png) per run
+├── scheduler.py     catch-up runs before each deadline (− 45 min), for launchd
+├── forecast_store.py  model_registry.py  features.py  manifest.py  infoset.py  challenges.py
+├── tests/           pytest suite (python -m pytest from the repo root)
+├── run.py  submit_saved.py  score.py      old daily routine (until the cutover)
+└── artifacts/ payloads/ scores/ logs/     outputs of the old routine (git-ignored)
 ```
 
 ## Rules
@@ -43,10 +52,24 @@ pipeline/
 | Wind offshore | 64 / 65 / 66 | wind 09 + residual load | 18:00 D−1 |
 | Day-ahead price | 2 / 8 / 14 | price 05 Chronos + MLP residual | 12:00 D−1 |
 
-## Running it (dry run by default)
+## Running it
+
+New pipeline (side by side with the old routine until the cutover; never submits on its own):
 
 ```bash
-cd arena
+PY=energy-arena-participate/.venv/bin/python                  # from the repo root
+$PY -m pipeline.daily --date 2026-12-30                       # ingest → export → predict → QA → report
+$PY -m pipeline.daily --date 2026-12-30 --targets price --no-ingest
+$PY -m pipeline.submit --date 2026-12-30                      # summary table, then "Submit these N forecasts? [y/N]"
+$PY -m pipeline.steps.score                                   # score all stored forecasts with complete truth
+$PY -m pipeline.report --date 2026-12-30                      # data/gold/runs/2026-12-30/report.md
+sh pipeline/schedule/install.sh                               # optional: launchd 09:30 (price) + 13:00 (rest)
+```
+
+Old routine (dry run by default):
+
+```bash
+cd pipeline
 ../energy-arena-participate/.venv/bin/python run.py load solar wind      # ~17:00, targets of the 18:00 deadline
 ../energy-arena-participate/.venv/bin/python run.py price                # ~11:00, 12:00 deadline (target = D+1 of the others)
 ../energy-arena-participate/.venv/bin/python run.py load --date 2026-12-28 --no_refresh   # local re-test, cached data

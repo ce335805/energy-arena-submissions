@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+testpaths = ["pipeline/tests"]
+addopts = "-q -m 'not network and not lake'"
+markers = [
+    "network: calls a live external API (run with: pytest -m network)",
+    "lake: reads the real local data lake under data/ (run with: pytest -m lake)",
+]

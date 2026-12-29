@@ -22,11 +22,16 @@ def _golden(key):
     return pickle.loads(p.read_bytes())
 
 
+# Normalisation: index, names, dtypes and NaN positions exact; values to 1e-13 relative, because the goldens went
+# through CSV text and pandas' default float parser is not always round-trip exact (1-ulp differences, ~1e-15).
+TOL = dict(check_exact=False, rtol=1e-13, atol=0.0, check_freq=False)
+
+
 def _equal(got, want):
     if isinstance(want, pd.Series):
-        pd.testing.assert_series_equal(got, want, check_exact=True, check_freq=False)
+        pd.testing.assert_series_equal(got, want, **TOL)
     else:
-        pd.testing.assert_frame_equal(got, want, check_exact=True, check_freq=False)
+        pd.testing.assert_frame_equal(got, want, **TOL)
 
 
 @pytest.fixture(autouse=True)
@@ -45,3 +50,17 @@ def _no_legacy_dir(tmp_path, monkeypatch):
 def test_own_load_daily_matches_golden():
     from pipeline.tests.parity import snapshot
     _equal(snapshot.LOADERS["own_load.daily"](), _golden("own_load.daily"))
+
+
+def _keys(task):
+    import sys
+    if str(paths.ROOT / "research") not in sys.path:
+        sys.path.insert(0, str(paths.ROOT / "research"))
+    from pipeline.tests.parity import snapshot
+    return getattr(snapshot, task)
+
+
+@pytest.mark.parametrize("key", _keys("TASK3"))
+def test_loader_matches_golden(key):
+    from pipeline.tests.parity import snapshot
+    _equal(snapshot.LOADERS[key](), _golden(key))

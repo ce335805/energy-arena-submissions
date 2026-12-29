@@ -42,9 +42,7 @@ def build(days: pd.DatetimeIndex, source: str = "tso") -> dict:
         from shared import own_load
         L = own_load.daily(days)
     else:
-        s = pd.read_csv(C.MODELS.parent / "data" / "long" / "load_forecast_entsoe.csv", index_col=0).iloc[:, 0]
-        s.index = pd.to_datetime(s.index, utc=True)    # cached file directly (load_forecast() would try a 2018 backfill)
-        L = _daily(s).reindex(days)
+        L = _daily(entsoe_data.load_forecast()).reindex(days)     # TSO forecast: research comparison variant only
     S = pickle.loads((HERE.parent / "solar" / "08_pvphys" / "cache" / f"phys{W.wf.wx_suffix()}.pkl").read_bytes())["M"]["P"].reindex(days)
     Ys = _daily(smard_gen.series("solar", refresh=False)).reindex(days)
     gs = _gain(S.values, Ys.values, days); parts = {"solar": gs * S}

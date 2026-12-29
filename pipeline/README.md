@@ -20,19 +20,19 @@ flowchart LR
 ```
 pipeline/
 ├── lake/            data platform: ingest (per source) → bronze, clean → silver (bitemporal), as-of reads,
-│                    catalog.yaml, legacy backfill, export_legacy (bridge silver → data/long for research/)
+│                    catalog.yaml (every series, when its values become known, benchmark-only flags)
 ├── forecasters/     one module per target (load, solar, wind, price): features → predict(day)
 ├── steps/           qa.py (QA gate), score.py (scores from silver truth → data/gold/scores)
 ├── schedule/        launchd plists + install.sh (not installed by default)
 ├── challenges.yaml  deadlines + information sets per challenge;  qa_rules.yaml  QA thresholds
-├── daily.py         ingest → export → predict → qa → report, one manifest per run (data/gold/runs/<D>/)
+├── daily.py         ingest → predict → qa → report, one manifest per run (data/gold/runs/<D>/)
 ├── submit.py        manual submit of QA-passed stored forecasts, asks [y/N], records data/gold/submissions
 ├── report.py        daily review report (md + png) per run
 ├── scheduler.py     catch-up runs before each deadline (− 45 min), for launchd
 ├── forecast_store.py  model_registry.py  features.py  manifest.py  infoset.py  challenges.py
 ├── tests/           pytest suite (python -m pytest from the repo root)
 ├── dispatch.py      challenge id → forecaster subprocess, DST slot mapping, Arena payload
-├── arenalib.py      helpers shared by the forecasters (paths, legacy caches, logging)
+├── arenalib.py      helpers shared by the forecasters (research imports, prepared stamps, own load check, CLI)
 └── artifacts/ logs/ forecaster caches and logs (git-ignored); payloads/ scores/ hold old-routine outputs
 ```
 
@@ -61,7 +61,7 @@ Nothing is ever submitted automatically:
 
 ```bash
 PY=energy-arena-participate/.venv/bin/python                  # from the repo root
-$PY -m pipeline.daily --date 2026-12-30                       # ingest → export → predict → QA → report
+$PY -m pipeline.daily --date 2026-12-30                       # ingest → predict → QA → report
 $PY -m pipeline.daily --date 2026-12-30 --targets price --no-ingest
 $PY -m pipeline.submit --date 2026-12-30                      # summary table, then "Submit these N forecasts? [y/N]"
 $PY -m pipeline.steps.score                                   # score all stored forecasts with complete truth
@@ -75,20 +75,30 @@ Single forecasters can be run on their own for debugging, e.g. `$PY pipeline/for
 
 ```mermaid
 flowchart TB
-    DAILY["pipeline.daily"] --> ING["lake ingest → silver"] --> EXP["export bridge<br/>silver → data/long CSV"]
-    EXP --> DISP["dispatch.py (own process per target)"]
-    DISP --> L["forecasters/load.py<br/>ENTSO-E load, temperature"]
+    DAILY["pipeline.daily"] --> ING["lake ingest → bronze → silver<br/>(the only code that downloads)"]
+    ING --> DISP["dispatch.py (own process per target)"]
+    SIL[("silver")] -. "research/shared loaders<br/>via lakeio" .-> DISP
+    DISP --> L["forecasters/load.py<br/>load, temperature → Chronos + MLP<br/>saves own load base to silver"]
     DISP --> S["forecasters/solar.py<br/>weather → pvlib physics → 10a net"]
     DISP --> W["forecasters/wind.py onshore|offshore<br/>weather → windphys → 09+RL net"]
     DISP --> P["forecasters/price.py<br/>prices, fuel, outages, neighbours<br/>→ Chronos + MLP"]
     S -. "solar caches (ghi, P_phys)" .-> W
+    L -. "own load base (forecast.load.m16_base)" .-> W & P
     L & S & W & P --> FS["data/gold/forecasts"] --> QA["QA gate → passed / blocked"]
 ```
 
-- `pipeline.daily` runs the forecasters with `PIPELINE_NO_DOWNLOAD=1`: they read the CSVs the bridge wrote from
-  silver, rebuild the research caches (`research/*/cache`), then train on all days ≤ D−2 (≤ D−1 for price) and
-  predict D. (Their own download code is still there for standalone runs; to be removed.)
-  Stamps in `artifacts/prepared/` prevent doing the refresh twice within 3 h (e.g. onshore + offshore).
+- **One data path.** The ingest step is the only code that talks to data APIs. Forecasters and research read silver
+  through the loaders in `research/shared/` (`history`, `entsoe_data`, `smard_gen`, `market_data`,
+  `weather_forecast`, `own_load`), which all go through `research/shared/lakeio.py` (latest values; a missing
+  series raises instead of turning into NaN features). `refresh=` arguments of the loaders are no-ops.
+- Each forecaster rebuilds the research caches (`research/*/cache`) from those loaders, then trains on all days
+  ≤ D−2 (≤ D−1 for price) and predicts D. Stamps in `artifacts/prepared/` prevent rebuilding twice within 3 h
+  (e.g. onshore + offshore).
+- **Own load forecast.** The load forecaster saves the load model 16 Chronos *base* (no MLP) to silver as
+  `forecast.load.m16_base.s00…s95` (one daily series per wall-clock slot, so DST days keep all 96 model slots).
+  Wind and price use it instead of the TSO load forecast. The *submitted* load forecast is `forecast.load.own`.
+- **Benchmarks stay benchmarks.** TSO forecasts are `model_input: false` in the catalog; reading them needs
+  `purpose="benchmark"` (report comparison line, research comparison variants).
 - Weather cutoff: 18:00 targets use day1 forecasts for hours ≤ 14:00 (default caches), price uses ≤ 06:00
   (`*_wx6` caches, `WX_DAY1_LAST=6`), exactly as in the backtests.
 - Chronos tables (load, price) are kept in `artifacts/load|price/` (seeded from the research cache; only new
@@ -99,7 +109,9 @@ flowchart TB
 - Only point forecasts; quantile / ensemble challenges are rejected by `dispatch.py` on purpose.
 - Price: on days when Energy-Charts is down, neighbour prices are missing and the price forecaster fails.
 - Load: temperature for D−1, D is a forecast here (backtest used actuals → expect ≈ +45 MW RMSE).
-- Price outages: REMIT API serves latest message versions (as in the backtest). Price inputs need the ENTSO-E
-  load forecast for D, published ≤ 10:00 on D−1 → run price after 10:00.
+- Price outages: the REMIT API serves the latest message versions only (as in the backtest); silver keeps every
+  availability period of a notice (one row per event_id, revision, start, end).
+- Reads are latest values, not as-of the information-set cutoff (that is the next step; it will change backtest
+  numbers slightly, so it needs its own before/after evaluation).
 - Capacity proxies from ENTSO-E per year end in 2026 (solar/wind `F["cap"]`, not used by the chosen models;
   MaStR capacities are used instead). Refresh the MaStR snapshot (`data/mastr/`) every few weeks.

@@ -44,4 +44,4 @@ Comparison plot and full table: run `compare.py` (writes `comparison.png`, `resu
 
 ## Layout
 `common.py` features/protocol/eval · `methods/m0N_*.py` · `run.py <method>` · `compare.py` → results.md, comparison.png ·
-`<method>/` forecasts.csv, summary.json, curves_all_windows.png · data download: `../shared/market_data.py`.
+`<method>/` forecasts.csv, summary.json, curves_all_windows.png · data: `../shared/market_data.py` (reads the lake).

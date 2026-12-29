@@ -103,8 +103,9 @@ wind/
 └── logs/            downloads, builds, orchestration
 ```
 
-Data (`data/long/`): `smard_wind_{onshore,offshore}.csv`, `wind_{kind}_forecast_entsoe.csv`,
-`wind_{kind}_capacity_entsoe.csv`, `wind_{kind}_weather_dayahead.parquet` (23 onshore / 7 offshore points).
+Data (local lake, silver): `wind_{kind}.actual.smard`, `wind_{kind}.forecast.tso` (benchmark only),
+`wind_{kind}.capacity.entsoe`, weather tables `weather_wind_{kind}` (23 onshore / 7 offshore points).
+The dense onshore grid variant (`cells.py`, tag `wind_onshore_dense`) is not ingested into the lake.
 
 ## Next ideas
 - Offshore level: replace the declared capacity by a recent-output ceiling (e.g. rolling 99th percentile of the

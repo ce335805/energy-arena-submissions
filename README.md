@@ -8,8 +8,10 @@ bidding zone: total load, solar, wind onshore/offshore and day-ahead price.
 └── pipeline/   live: data lake, daily forecasts, QA, submission              (pipeline/README.md)
 ```
 
-This repository contains code only. The data (downloaded from ENTSO-E, SMARD, Open-Meteo, Energy-Charts) lands in a
-local `data/` folder when the scripts run, as do all run outputs (forecasts, plots, result tables).
+This repository contains code only. The data (ENTSO-E, SMARD, Open-Meteo, Energy-Charts, Yahoo) is downloaded by
+one component, the pipeline's lake ingest (`python -m pipeline.lake.ingest.run`, also the first step of
+`pipeline.daily`), into a local `data/` lake. Research backtests and live forecasters both read from there.
+All run outputs (forecasts, plots, result tables) also stay local.
 
 Setup: the scripts expect the official starter repo
 [energy-arena-participate](https://github.com/zubasa107/energy-arena-participate) cloned next to `research/` and

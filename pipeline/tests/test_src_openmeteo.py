@@ -55,13 +55,13 @@ def test_temp_blend_needs_six_cities():
 
 
 @pytest.mark.lake
-def test_temp_long_matches_legacy_csv():
+def test_temp_long_matches_legacy_rows_in_silver():
     raw = pd.read_parquet(FX / "temp_long.parquet")
     c = clean.to_clean("temp_long", raw, {"source": "openmeteo"}, LATE, pts=PTS_TEMP).set_index("valid_time").value
-    from pipeline.lake import paths
-    leg = pd.read_csv(paths.LEGACY / "temperature_long.csv", index_col=0)
-    leg.index = pd.to_datetime(leg.index, utc=True)
-    both = pd.concat([c, leg.iloc[:, 0]], axis=1, join="inner").dropna()
+    from pipeline.lake import store
+    t = store.read_table("weather_temp", filters=[("series_id", "=", "wx.temperature_2m.pop8"), ("source", "=", "legacy")])
+    leg = t.sort_values("known_at").drop_duplicates("valid_time", keep="last").set_index("valid_time").value
+    both = pd.concat([c, leg], axis=1, join="inner").dropna()
     assert len(both) == 24
     # legacy was fetched 2026-12-28 09:40, the fixture later: the API revises its most recent hours, so only the
     # settled first half of the day must agree exactly (this pins the blend formula, not the data vintage)

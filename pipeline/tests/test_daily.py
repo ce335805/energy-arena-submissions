@@ -32,7 +32,7 @@ def _boom(D):
 
 def _run(lake, **kw):
     _history(lake)
-    args = dict(targets=["20", "4"], steps=["ingest", "export", "predict", "qa"], ingest_fn=_ingest_ok, export_fn=lambda: [],
+    args = dict(targets=["20", "4"], steps=["ingest", "predict", "qa"], ingest_fn=_ingest_ok,
                 forecasters={"20": _fc(50_000.0), "4": _fc(0.0)})
     args.update(kw)
     return daily.main(D, **args)
@@ -42,7 +42,7 @@ def test_manifest_written_after_each_step(lake):
     run = _run(lake)
     p = paths.gold() / "runs" / D.isoformat() / f"{run.run_id}.json"
     m = json.loads(p.read_text())
-    assert [s["name"] for s in m["steps"]] == ["ingest", "export", "predict", "qa"]
+    assert [s["name"] for s in m["steps"]] == ["ingest", "predict", "qa"]
     assert all(s["status"] == "ok" for s in m["steps"])
     assert m["status"] == "passed" and m["challenges"]["20"]["status"] == "passed"
 
@@ -62,7 +62,7 @@ def test_qa_block_marks_challenge_blocked(lake):
 
 def test_rerun_creates_new_run_id_without_touching_previous(lake):
     a = _run(lake)
-    b = daily.main(D, targets=["20"], steps=["ingest", "export", "predict", "qa"], ingest_fn=_ingest_ok, export_fn=lambda: [], forecasters={"20": _fc(51_000.0)})
+    b = daily.main(D, targets=["20"], steps=["ingest", "predict", "qa"], ingest_fn=_ingest_ok, forecasters={"20": _fc(51_000.0)})
     assert a.run_id != b.run_id
     runs = sorted((paths.gold() / "runs" / D.isoformat()).glob("*.json"))
     assert len(runs) == 2
@@ -78,3 +78,13 @@ def test_ingest_fallback_reaches_qa_as_warning(lake):
 
 def test_targets_accept_names(lake):
     assert daily.resolve_targets(["load", "64", "price"]) == ["20", "64", "2"]
+
+
+def test_daily_steps_without_export(lake):
+    """The lake is the only data path: no export step, and a daily run never creates data/long."""
+    assert daily.STEPS == ["ingest", "predict", "qa", "report"]
+    _history(lake)
+    r = daily.main(D, targets=["20"], steps=["ingest", "predict", "qa"], ingest_fn=_ingest_ok,
+                   forecasters={"20": _fc(50_000.0)})
+    assert r.challenges["20"]["status"] == "passed"
+    assert not (lake / "long").exists() and not hasattr(paths, "LEGACY")

@@ -84,17 +84,3 @@ def test_ensure_own_load_reads_silver(lake, monkeypatch):
         A.ensure_own_load(date(2026, 12, 31))                                   # fake run produced nothing
     assert len(calls) == 1
 
-
-def test_migration_reads_csv_with_deadline_known_at(lake, tmp_path):
-    from pipeline.lake.migrations import own_load_base
-    csv = tmp_path / "own16.csv"
-    M = _matrix(["2026-12-29", "2026-12-30"]); M.index = M.index.date; M.index.name = "day"
-    M.to_csv(csv)
-    assert own_load_base.migrate(csv) == 2 * 96
-    assert own_load_base.migrate(csv) == 0                                      # idempotent
-    t = store.read_table("own_forecasts")
-    d30 = t[t.valid_time == pd.Timestamp("2026-12-30", tz="Europe/Berlin").tz_convert("UTC")]
-    deadline = pd.Timestamp("2026-12-29 18:00", tz="Europe/Berlin").tz_convert("UTC")
-    assert (d30.known_at <= deadline).all() and (t.source == "legacy").all()
-    out = own_load.daily(pd.DatetimeIndex(["2026-12-29", "2026-12-30"]))
-    np.testing.assert_array_equal(out.to_numpy(), M.to_numpy())

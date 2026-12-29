@@ -8,7 +8,6 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]          # repo root (…/energy-machiene-learning)
-LEGACY = ROOT / "data" / "long"                     # pre-lake CSV caches (read by research/ until migrated)
 
 
 def lake() -> Path:

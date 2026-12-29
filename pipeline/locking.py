@@ -1,4 +1,4 @@
-"""One exclusive, re-entrant lock for every writer of the lake (daily runs, scheduler, backfill, export, submit).
+"""One exclusive, re-entrant lock for every writer of the lake (daily runs, scheduler, ingest, submit).
 
 Silver/gold partitions are rewritten read-modify-write, so two writers must never overlap. fcntl.flock serialises
 processes; the RLock + depth counter makes the lock re-entrant inside one process (scheduler.tick → daily.main).

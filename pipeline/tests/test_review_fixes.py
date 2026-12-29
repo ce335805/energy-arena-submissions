@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from pipeline import challenges, daily, features, forecast_store, locking, manifest, submit
-from pipeline.lake import backfill, export_legacy, store
+from pipeline.lake import store
 from pipeline.lake.ingest.run import DatasetResult, IngestReport
 from pipeline.steps import qa, score
 from pipeline.tests import test_submit
@@ -67,12 +67,12 @@ def test_submit_skips_challenge_with_missing_forecast(lake, monkeypatch):
     assert rows == [] and "gone" in out
 
 
-# 3 ── failed export / failed model inputs block
-def test_failed_export_blocks_every_challenge(lake):
+# 3 ── failed ingest step / failed model inputs block
+def test_failed_ingest_step_blocks_every_challenge(lake):
     test_submit._history(lake)
     def boom():
         raise OSError("disk full")
-    r = daily.main(test_submit.D, targets=["20", "2"], steps=["export", "predict", "qa"], export_fn=boom,
+    r = daily.main(test_submit.D, targets=["20", "2"], steps=["ingest", "predict", "qa"], ingest_fn=boom,
                    forecasters={"20": lambda D: np.full(96, 5e4), "2": lambda D: np.full(96, 80.0)})
     assert {c["status"] for c in r.challenges.values()} == {"blocked"}
 
@@ -84,14 +84,6 @@ def test_failed_input_dataset_blocks_only_dependent_challenges(lake):
     r = daily.main(test_submit.D, targets=["20", "4"], steps=["ingest", "predict", "qa"], ingest_fn=lambda **_: rep,
                    forecasters={"20": lambda D: np.full(96, 5e4), "4": lambda D: np.zeros(96)})
     assert r.challenges["4"]["status"] == "blocked" and r.challenges["20"]["status"] == "passed"
-
-
-# 4 ── backfill refuses files the bridge wrote (would back-date live values)
-def test_backfill_refuses_bridge_output(lake, tmp_path):
-    out = tmp_path / "long"
-    export_legacy.export(files=["load_entsoe.csv"], out_dir=out)
-    with pytest.raises(RuntimeError, match="bridge"):
-        backfill.import_legacy(legacy_dir=out, dry_run=False)
 
 
 # 5 ── runs started after the deadline are hindcasts: flagged, not part of live scores

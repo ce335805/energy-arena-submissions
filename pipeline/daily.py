@@ -1,4 +1,6 @@
-"""Daily pipeline for target day D:  ingest → export (bridge) → predict → qa [→ report].
+"""Daily pipeline for target day D:  ingest → predict → qa [→ report].
+
+ingest fills the data lake (silver); the forecasters read silver directly (research/shared/lakeio.py).
 
     python -m pipeline.daily [--date D] [--targets load solar …] [--steps ingest,predict,…] [--no-ingest]
 
@@ -20,7 +22,7 @@ from .manifest import Run, StepResult
 from .steps import qa
 
 ORDER = ["20", "4", "6", "64", "2"]            # load first: wind and price read the own load forecast
-STEPS = ["ingest", "export", "predict", "qa", "report"]
+STEPS = ["ingest", "predict", "qa", "report"]
 
 
 def resolve_targets(targets: list[str] | None) -> list[str]:
@@ -66,14 +68,13 @@ def _step(run: Run, name: str, fn) -> object:
 
 
 def main(D: date, targets: list[str] | None = None, steps: list[str] | None = None, *,
-         ingest_fn=None, export_fn=None, forecasters=None, report_fn=None) -> Run:
+         ingest_fn=None, forecasters=None, report_fn=None) -> Run:
     from .locking import lock
     with lock():                                                   # one writer of silver/gold at a time
-        return _main(D, targets, steps, ingest_fn=ingest_fn, export_fn=export_fn, forecasters=forecasters,
-                     report_fn=report_fn)
+        return _main(D, targets, steps, ingest_fn=ingest_fn, forecasters=forecasters, report_fn=report_fn)
 
 
-def _main(D, targets, steps, *, ingest_fn, export_fn, forecasters, report_fn) -> Run:
+def _main(D, targets, steps, *, ingest_fn, forecasters, report_fn) -> Run:
     cids = resolve_targets(targets)
     steps = steps or STEPS
     run = Run.new(D)
@@ -97,12 +98,6 @@ def _main(D, targets, steps, *, ingest_fn, export_fn, forecasters, report_fn) ->
             failed_inputs.extend(k for k, v in rep.per_dataset.items() if v.status == "failed")
         _step(run, "ingest", do_ingest)
         run.data_stamp = _data_stamp()
-
-    if "export" in steps:
-        def do_export(s):
-            from .lake.export_legacy import export
-            s.detail["files"] = len((export_fn or export)())
-        _step(run, "export", do_export)
 
     values: dict[str, np.ndarray] = {}
     if "predict" in steps:
@@ -131,7 +126,7 @@ def _main(D, targets, steps, *, ingest_fn, export_fn, forecasters, report_fn) ->
                     prev[cid] = forecast_store.load_forecast(D - timedelta(days=1), cid).to_numpy()
                 except LookupError:
                     pass
-            failed_steps = [x.name for x in run.steps if x.status == "failed" and x.name in ("ingest", "export")]
+            failed_steps = [x.name for x in run.steps if x.status == "failed" and x.name == "ingest"]
             found = qa.check(D, values, fallbacks=fallbacks, previous=prev, failed_inputs=failed_inputs,
                              failed_steps=failed_steps)
             run.findings = [f.to_dict() for f in found]

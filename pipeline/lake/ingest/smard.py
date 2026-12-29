@@ -42,7 +42,7 @@ def fetch(dataset: str, start: date, end: date) -> tuple[pd.DataFrame, dict]:
                               "type": "discrete", "language": "en", "resolution": "quarterhour"}]}
     for attempt in range(3):
         try:
-            r = requests.post(URL, json=body, timeout=180, headers={"User-Agent": env.USER_AGENT})
+            r = requests.post(URL, json=body, timeout=(10, 180), headers={"User-Agent": env.USER_AGENT})
             r.raise_for_status()
             break
         except Exception:

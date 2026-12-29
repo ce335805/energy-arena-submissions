@@ -73,3 +73,25 @@ def test_window_from_spec(lake):
         return _ok_fetch(dataset, start, end)
     ingest_run.ingest(["entsoe"], registry=_registry(fetch), today=date(2026, 12, 29), datasets=["load_actual"])
     assert seen == {"load_actual": (date(2026, 12, 26), date(2026, 12, 30))}
+
+
+def test_unreachable_source_is_skipped_after_two_connection_failures(lake):
+    import requests
+    calls = []
+    def dead(dataset, start, end):
+        calls.append(dataset); raise requests.ConnectionError("Max retries exceeded (connect timeout)")
+    ds = {f"price_da_{z}": SPEC for z in ["FR", "NL", "BE", "AT"]}
+    reg = {"energycharts": (SimpleNamespace(DATASETS=ds, fetch=dead), SimpleNamespace(to_clean=_to_clean("x")))}
+    rep = ingest_run.ingest(["energycharts"], registry=reg, today=date(2026, 12, 29))
+    assert calls == ["price_da_FR", "price_da_NL"]                       # breaker open after 2
+    assert len(rep.failed) == 4 and "unreachable" in rep.per_dataset["energycharts/price_da_AT"].error
+
+
+def test_http_errors_do_not_trip_the_breaker(lake):
+    calls = []
+    def overloaded(dataset, start, end):
+        calls.append(dataset); return _boom(dataset, start, end)        # RuntimeError("HTTP 599 …")
+    ds = {f"d{i}": SPEC for i in range(3)}
+    reg = {"entsoe": (SimpleNamespace(DATASETS=ds, fetch=overloaded), SimpleNamespace(to_clean=_to_clean("x")))}
+    ingest_run.ingest(["entsoe"], registry=reg, today=date(2026, 12, 29))
+    assert len(calls) == 3

@@ -24,7 +24,7 @@ def fetch(dataset: str, start: date, end: date) -> tuple[pd.DataFrame, dict]:
     params = {"bzn": BZN[zone], "start": start.isoformat(), "end": end.isoformat()}
     for attempt in range(3):
         try:
-            r = requests.get(URL, params=params, timeout=150, headers={"User-Agent": env.USER_AGENT})
+            r = requests.get(URL, params=params, timeout=(10, 150), headers={"User-Agent": env.USER_AGENT})
             r.raise_for_status()
             break
         except Exception:

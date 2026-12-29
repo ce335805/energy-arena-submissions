@@ -21,6 +21,6 @@ def parse_response(j: dict) -> pd.DataFrame:
 def fetch(dataset: str, start: date, end: date) -> tuple[pd.DataFrame, dict]:
     days = max((end - start).days, 5)
     params = {"range": f"{days}d", "interval": "1d"}
-    r = requests.get(URL.format(ticker=TICKERS[dataset]), params=params, timeout=60, headers={"User-Agent": env.USER_AGENT})
+    r = requests.get(URL.format(ticker=TICKERS[dataset]), params=params, timeout=(10, 60), headers={"User-Agent": env.USER_AGENT})
     r.raise_for_status()
     return parse_response(r.json()), {"url": URL.format(ticker=TICKERS[dataset]), "params": params}

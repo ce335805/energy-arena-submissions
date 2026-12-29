@@ -80,6 +80,20 @@ def _fallbacks(source: str, dataset: str) -> list[str]:
     return out
 
 
+BREAKER = 2
+
+
+def _is_connection_error(exc: BaseException) -> bool:
+    """Host not reachable / not answering (as opposed to an HTTP error status from a live server)."""
+    import requests
+    e = exc
+    while e is not None:
+        if isinstance(e, (requests.ConnectionError, requests.Timeout, TimeoutError, ConnectionError)):
+            return True
+        e = e.__cause__ or e.__context__
+    return False
+
+
 def ingest(sources: list[str] | None = None, days_back: int | None = None, until: date | None = None, *,
            datasets: list[str] | None = None, registry: dict | None = None, today: date | None = None) -> IngestReport:
     """Run every dataset of the given sources. One failing dataset never stops the others."""
@@ -88,8 +102,13 @@ def ingest(sources: list[str] | None = None, days_back: int | None = None, until
     rep = IngestReport()
     for source in sources or list(reg):
         ing, _ = reg[source]
+        unreachable = 0                                                 # consecutive connection failures
         for dataset, spec in ing.DATASETS.items():
             if datasets and dataset not in datasets:
+                continue
+            if unreachable >= BREAKER:                                  # circuit open: don't wait on a dead host
+                rep.per_dataset[f"{source}/{dataset}"] = DatasetResult(
+                    status="failed", error=f"source unreachable ({BREAKER} connection failures in a row), skipped")
                 continue
             back, ahead = spec.get("window", (3, 1))
             start = today - timedelta(days=days_back if days_back is not None else back)
@@ -100,6 +119,7 @@ def ingest(sources: list[str] | None = None, days_back: int | None = None, until
                 res.used = key
             except Exception as exc:                                    # noqa: BLE001 (report, don't crash)
                 res.status, res.error = "failed", f"{type(exc).__name__}: {str(exc)[:300]}"
+                unreachable = unreachable + 1 if _is_connection_error(exc) else 0
                 for fb in _fallbacks(source, dataset):
                     fs, fd = fb.split("/")
                     if fs not in reg:
@@ -110,6 +130,8 @@ def ingest(sources: list[str] | None = None, days_back: int | None = None, until
                         break
                     except Exception as exc2:                           # noqa: BLE001
                         res.error += f" | {fb}: {type(exc2).__name__}: {str(exc2)[:200]}"
+            else:
+                unreachable = 0
             rep.per_dataset[key] = res
     return rep
 

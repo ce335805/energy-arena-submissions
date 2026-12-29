@@ -42,7 +42,7 @@ def fetch(dataset: str, start: date, end: date, pts: pd.DataFrame | None = None)
     url = PREV_RUNS if spec["api"] == "prev" else HISTORICAL
     for attempt in range(4):
         try:
-            r = requests.get(url, params=params, timeout=300, headers={"User-Agent": env.USER_AGENT})
+            r = requests.get(url, params=params, timeout=(10, 300), headers={"User-Agent": env.USER_AGENT})
             if r.status_code == 429:
                 time.sleep(65); continue
             r.raise_for_status()

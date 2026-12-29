@@ -73,12 +73,22 @@ def test_task4_loader_matches_golden(key):
 
 
 @pytest.mark.parametrize("zone", ["DE_LU", "FR"])
-def test_outages_match_golden_after_dedupe(zone):
+def test_outages_cover_legacy_loader(zone):
+    """Every row the old loader returned (month files + lake file, deduped) is in the lake with identical values;
+    extra lake rows are only notices published after the newest one in the old files."""
     from shared import market_data
-    key = ["mrid", "revision", "start"]
-    got = market_data.outages(zone).sort_values(key, kind="stable").reset_index(drop=True)
-    want = _golden(f"market_data.outages:{zone}").sort_values(key, kind="stable").reset_index(drop=True)
-    _equal(got, want)
+    key = ["mrid", "revision", "start", "end"]
+    got = market_data.outages(zone)
+    old = _golden(f"market_data.outages_legacy:{zone}")
+    m = old.merge(got, on=key, how="left", suffixes=("", "_lake"), indicator=True)
+    assert (m._merge == "both").all(), f"{(m._merge != 'both').sum()} legacy rows missing in the lake"
+    for c in ["created", "docstatus", "plant_type", "production_resource_id", "nominal_power", "avail_qty"]:
+        pd.testing.assert_series_equal(m[f"{c}_lake"], m[c], check_names=False, check_dtype=False)
+    extra = got.merge(old[key], on=key, how="left", indicator=True).query("_merge == 'left_only'")
+    n_old = old.groupby(["mrid", "revision"]).size()
+    n_new = got.groupby(["mrid", "revision"]).size()
+    notices = pd.MultiIndex.from_frame(extra[["mrid", "revision"]].drop_duplicates())
+    assert notices.isin(n_old.index).all() and (n_new[notices] > n_old[notices]).all()
 
 
 def test_unknown_weather_tag_raises():

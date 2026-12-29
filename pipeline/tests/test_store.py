@@ -83,3 +83,17 @@ def test_append_events_dedups_on_event_and_revision(lake):
     assert store.append_events("outages", _events()) == 0
     assert store.append_events("outages", _events(rev=2, avail=400.0)) == 1
     assert len(store.read_table("outages")) == 2
+
+
+def _two_periods(rev=1):
+    e = pd.concat([_events(rev=rev, avail=0.0), _events(rev=rev, avail=300.0)], ignore_index=True)
+    e["start"] = pd.to_datetime(["2026-12-01", "2026-12-05"], utc=True)
+    e["end"] = pd.to_datetime(["2026-12-05", "2026-12-10"], utc=True)
+    return e
+
+
+def test_append_events_keeps_every_availability_period(lake):
+    """One REMIT message (event_id, revision) can carry several (start, end, available) periods: keep them all."""
+    assert store.append_events("outages", _two_periods()) == 2
+    assert store.append_events("outages", _two_periods()) == 0
+    assert sorted(store.read_table("outages").available_mw) == [0.0, 300.0]

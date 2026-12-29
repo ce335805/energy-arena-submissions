@@ -1,7 +1,8 @@
 """Arrow schemas of the silver tables and a validator that casts DataFrames onto them.
 
 timeseries: one row per (series_id, valid_time, known_at). Revisions are new rows with a later known_at.
-events:     one row per (event_id, revision), e.g. ENTSO-E unavailability notices; known_at = publication time.
+events:     one row per (event_id, revision, start, end), e.g. ENTSO-E unavailability notices (a notice can list
+            several availability periods); known_at = publication time.
 """
 from __future__ import annotations
 import pandas as pd
@@ -37,7 +38,8 @@ EVENTS = pa.schema([
 ])
 
 SCHEMAS = {"timeseries": TIMESERIES, "events": EVENTS}
-KEYS = {"timeseries": ["series_id", "valid_time"], "events": ["event_id", "revision"]}
+# events: one REMIT message (event_id, revision) can list several availability periods → one row per period
+KEYS = {"timeseries": ["series_id", "valid_time"], "events": ["event_id", "revision", "start", "end"]}
 
 
 def validate(df: pd.DataFrame, kind: str) -> pd.DataFrame:

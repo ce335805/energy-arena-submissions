@@ -49,3 +49,10 @@ def test_events_latest_revision_known_at_cutoff(lake):
     early = asof.events("outages", "DE_LU", cutoff=pd.Timestamp("2026-11-22", tz="UTC"))
     late = asof.events("outages", "DE_LU", cutoff=pd.Timestamp("2026-11-30", tz="UTC"))
     assert early.available_mw.tolist() == [0.0] and late.available_mw.tolist() == [400.0]
+
+
+def test_events_latest_revision_keeps_all_periods(lake):
+    from pipeline.tests.test_store import _two_periods
+    store.append_events("outages", _two_periods(rev=1))
+    e = asof.events("outages", "DE_LU")
+    assert sorted(e.available_mw) == [0.0, 300.0]

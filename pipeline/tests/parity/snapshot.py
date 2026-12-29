@@ -90,7 +90,9 @@ LOADERS: dict[str, Callable[[], pd.Series | pd.DataFrame]] = {
 }
 
 TASK3 = [k for k in LOADERS if k.split(".")[0] in ("history", "entsoe_data", "smard_gen")]
-TASK4 = [k for k in LOADERS if k.split(".")[0] in ("market_data", "weather_forecast", "price")]
+# outages are gated separately (test_outages_cover_legacy_loader): the bridge goldens came from the lossy one-row-
+# per-notice silver table; market_data.outages_legacy:<zone>.pkl holds what the old loader read from data/long
+TASK4 = [k for k in LOADERS if k.split(".")[0] in ("market_data", "weather_forecast", "price") and "outages" not in k]
 
 
 def out_dir() -> Path:

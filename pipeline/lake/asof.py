@@ -38,10 +38,10 @@ def frame(series_ids: list[str], start, end, cutoff=None, purpose: str = "model"
 
 
 def events(table: str, zone: str, cutoff=None) -> pd.DataFrame:
-    """Latest revision of every event in a zone that was published at or before cutoff."""
+    """Latest revision of every event in a zone that was published at or before cutoff (all its periods)."""
     filters = [("zone", "=", zone)]
     if cutoff is not None:
         filters.append(("known_at", "<=", _utc(cutoff)))
     t = store.read_table(table, filters=filters)
-    return (t.sort_values(["event_id", "revision"], kind="stable")
-             .drop_duplicates("event_id", keep="last").reset_index(drop=True))
+    latest = t.groupby("event_id")["revision"].transform("max")
+    return t[t.revision == latest].sort_values(["event_id", "start"], kind="stable").reset_index(drop=True)

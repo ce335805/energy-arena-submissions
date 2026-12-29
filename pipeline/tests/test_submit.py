@@ -105,3 +105,11 @@ def test_refuses_target_not_open(lake):
     post = Post()
     rows, out = _submit(post)                             # lookup has no '64'
     assert post.calls == [] and "not open" in out
+
+
+def test_starter_modules_importable_for_real_lookup():
+    """Regression: `python -m pipeline.submit` crashed with ModuleNotFoundError: _challenge_catalog (2026-12-29)."""
+    import subprocess, sys
+    code = "from pipeline import submit; m = submit._starter('_challenge_catalog'); print(callable(m.get_active_challenge_lookup))"
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=submit.paths.ROOT)
+    assert r.stdout.strip() == "True", r.stderr[-300:]

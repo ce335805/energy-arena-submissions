@@ -33,11 +33,19 @@ def _key() -> str:
     return k
 
 
+def _starter(module: str):
+    """Import a module of the starter repo (energy-arena-participate/), which is not a package on sys.path."""
+    import importlib
+    starter = str(paths.ROOT / "energy-arena-participate")
+    if starter not in sys.path:
+        sys.path.append(starter)
+    return importlib.import_module(module)
+
+
 def _lookup() -> dict:
     """Active challenges keyed by id, via the starter (next_target_start, next_submission_deadline)."""
-    from . import dispatch  # noqa: F401  (puts the starter repo on sys.path)
-    from _challenge_catalog import get_active_challenge_lookup
-    return get_active_challenge_lookup(env.get("ARENA_API_BASE_URL") or API_BASE, arena_api_key=_key())
+    return _starter("_challenge_catalog").get_active_challenge_lookup(
+        env.get("ARENA_API_BASE_URL") or API_BASE, arena_api_key=_key())
 
 
 def _post(payload: dict, key: str) -> tuple[int, dict]:

@@ -38,6 +38,8 @@ data/*
 *.gz
 # exception: hyperparameters chosen on validation, read by the live forecasters (tiny)
 !research/**/summary.json
+# exception: tiny recorded API responses used as test fixtures (keep each < 50 KB)
+!pipeline/tests/fixtures/**
 
 # Generated result tables (from compare.py)
 research/**/results.md

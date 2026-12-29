@@ -1,0 +1,9 @@
+{
+ "api": "entsoe-py",
+ "dataset": "load_actual",
+ "params": {
+  "zone": "DE_LU",
+  "start": "2026-12-26T00:00:00+01:00",
+  "end": "2026-12-27T00:00:00+01:00"
+ }
+}

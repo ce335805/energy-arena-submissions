@@ -5,7 +5,7 @@ bidding zone: total load, solar, wind onshore/offshore and day-ahead price.
 
 ```
 ├── research/   offline: walk-forward backtests, model ladders, experiments   (research/README.md)
-└── arena/      live: daily forecasts and payloads for submission              (arena/README.md)
+└── pipeline/   live: daily forecasts and payloads for submission              (pipeline/README.md)
 ```
 
 This repository contains code only. The data (downloaded from ENTSO-E, SMARD, Open-Meteo, Energy-Charts) lands in a
@@ -13,5 +13,5 @@ local `data/` folder when the scripts run, as do all run outputs (forecasts, plo
 
 Setup: the scripts expect the official starter repo
 [energy-arena-participate](https://github.com/zubasa107/energy-arena-participate) cloned next to `research/` and
-`arena/`. Its virtual environment (`energy-arena-participate/.venv`) is the one Python environment for everything,
+`pipeline/`. Its virtual environment (`energy-arena-participate/.venv`) is the one Python environment for everything,
 and its `.env` holds the API keys (`ARENA_API_KEY`, `ENTSOE_API_KEY`).

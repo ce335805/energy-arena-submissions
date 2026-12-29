@@ -11,10 +11,10 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 import pandas as pd
 
-ARENA = Path(__file__).resolve().parent
-ROOT = ARENA.parent
+PIPELINE = Path(__file__).resolve().parent
+ROOT = PIPELINE.parent
 RESEARCH = ROOT / "research"
-ARTIFACTS = ARENA / "artifacts"
+ARTIFACTS = PIPELINE / "artifacts"
 LONG = ROOT / "data" / "long"
 TZ = "Europe/Berlin"
 if str(RESEARCH) not in sys.path:
@@ -114,6 +114,6 @@ def ensure_own_load(D: date):
     if p.exists() and D.isoformat() in pd.read_csv(p, index_col=0).index:
         return
     log(f"  own load forecast for {D} missing → forecasters/load.py first")
-    r = subprocess.run([sys.executable, str(ARENA / "forecasters" / "load.py"), D.isoformat()])
+    r = subprocess.run([sys.executable, str(PIPELINE / "forecasters" / "load.py"), D.isoformat()])
     if r.returncode or D.isoformat() not in pd.read_csv(p, index_col=0).index:
         raise RuntimeError(f"own load forecast for {D} could not be produced")

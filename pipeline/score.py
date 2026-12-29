@@ -13,8 +13,8 @@ from datetime import date
 from pathlib import Path
 import numpy as np, pandas as pd
 
-ARENA = Path(__file__).resolve().parent
-sys.path.insert(0, str(ARENA))
+PIPELINE = Path(__file__).resolve().parent
+sys.path.insert(0, str(PIPELINE))
 import arenalib as A                                    # noqa: E402
 from shared import data                                 # noqa: E402
 
@@ -50,7 +50,7 @@ def main():
     if a.refresh: refresh()
     truth = {}
     rows = []
-    for f in sorted((ARENA / "payloads").glob("*/c*.json")):
+    for f in sorted((PIPELINE / "payloads").glob("*/c*.json")):
         D = date.fromisoformat(f.parent.name); name = f.stem.split("_", 1)[1]
         if name not in truth:
             M = data.to_daily_matrix(A.read_series(A.LONG / TRUTH[name])); M.index = pd.to_datetime(M.index); truth[name] = M
@@ -64,7 +64,7 @@ def main():
                      "mae": np.abs(e).mean(), "bias": e.mean(), "mean_actual": y.mean(), "mean_forecast": p.mean()})
     if not rows:
         print("no payloads yet"); return
-    R = pd.DataFrame(rows); (ARENA / "scores").mkdir(exist_ok=True); R.to_csv(ARENA / "scores" / "scores.csv", index=False)
+    R = pd.DataFrame(rows); (PIPELINE / "scores").mkdir(exist_ok=True); R.to_csv(PIPELINE / "scores" / "scores.csv", index=False)
     print(R.round(1).to_string(index=False))
     S = R[R.status == "scored"]
     if len(S):

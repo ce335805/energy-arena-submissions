@@ -8,7 +8,7 @@ Live Total Load forecast (challenge 20) = research model 16 (u24 grid, 728 d con
 Same code path as the backtest (research/load/16_chronos_adaptive + 13_chronos_residual); only differences:
   - the day index is extended to D (features.build(until=D))
   - temperature for D−1, D is the current forecast (backtest: actuals → expect ≈ +45 MW RMSE)
-  - the Chronos base table is cached in arena/artifacts/load/ (seeded from the research cache)
+  - the Chronos base table is cached in pipeline/artifacts/load/ (seeded from the research cache)
 """
 from __future__ import annotations
 import shutil, sys

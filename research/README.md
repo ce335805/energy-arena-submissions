@@ -1,7 +1,7 @@
 # Research: backtests and experiments (Energy Arena, DE_LU)
 
 Everything here is offline: walk-forward backtests, model comparisons, studies.
-Live forecasting for actual submissions lives in `../arena/`.
+Live forecasting for actual submissions lives in `../pipeline/`.
 
 ```
 research/

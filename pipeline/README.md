@@ -1,23 +1,23 @@
 # Arena: live forecasting for Energy Arena submissions (DE_LU)
 
 `research/` answers *which model is best* (offline backtests).
-`arena/` answers *what is tomorrow's forecast* (live, once per day, before the deadline).
+`pipeline/` answers *what is tomorrow's forecast* (live, once per day, before the deadline).
 
 ```mermaid
 flowchart LR
-    R["research/<br/>backtests, model choice"] -- "chosen config + training code" --> F["arena/forecasters/<br/>predict(day)"]
-    A["arena/artifacts/<br/>frozen fitted models"] --> F
+    R["research/<br/>backtests, model choice"] -- "chosen config + training code" --> F["pipeline/forecasters/<br/>predict(day)"]
+    A["pipeline/artifacts/<br/>frozen fitted models"] --> F
     D["fresh data<br/>ENTSO-E, Open-Meteo, market"] --> F
     F --> H["energy-arena-participate/custom_model.py<br/>(thin shim → arena)"]
-    H --> P["arena/payloads/YYYY-MM-DD/"]
-    P -- "dry run: score later" --> S["arena/scores/"]
+    H --> P["pipeline/payloads/YYYY-MM-DD/"]
+    P -- "dry run: score later" --> S["pipeline/scores/"]
     P -. "real submit (later)" .-> API["Energy Arena API"]
 ```
 
 ## Layout
 
 ```
-arena/
+pipeline/
 ├── forecasters/   one module per target (load, solar, wind, price): fetch fresh data → features → predict(day)
 ├── artifacts/     frozen fitted models + metadata (config, training end date, backtest score)
 ├── payloads/      saved JSON payloads per target day, e.g. payloads/2026-12-28/c20.json
@@ -31,7 +31,7 @@ arena/
   so training and serving compute features identically (avoids training–serving skew).
 - **Dry run first.** Build and save payloads, score them against actuals for a few days, submit only when
   live scores match the backtest.
-- **Only `custom_model.py` touches the starter repo.** It stays a thin dispatcher into `arena/`.
+- **Only `custom_model.py` touches the starter repo.** It stays a thin dispatcher into `pipeline/`.
 
 ## Targets and deadlines
 

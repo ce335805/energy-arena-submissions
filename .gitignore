@@ -47,10 +47,6 @@ __pycache__/
 *.pyc
 research/**/cache/
 research/**/logs/
-arena/artifacts/
-arena/logs/
-arena/scores/
-arena/payloads/
 pipeline/artifacts/
 pipeline/logs/
 pipeline/scores/

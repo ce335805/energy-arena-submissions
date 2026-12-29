@@ -10,7 +10,7 @@ import json, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-ARENA = Path(__file__).resolve().parent; REPO = ARENA.parent / "energy-arena-participate"
+PIPELINE = Path(__file__).resolve().parent; REPO = PIPELINE.parent / "energy-arena-participate"
 sys.path.insert(0, str(REPO))
 from _challenge_catalog import get_active_challenge_lookup          # noqa: E402
 from _starter_core import DEFAULT_API_BASE, _load_local_env_values  # noqa: E402
@@ -19,8 +19,8 @@ day, only = sys.argv[1], set(sys.argv[2:])
 env = _load_local_env_values(); key = env.get("ARENA_API_KEY", "").strip()
 api = env.get("ARENA_API_BASE_URL", DEFAULT_API_BASE).strip() or DEFAULT_API_BASE
 op = get_active_challenge_lookup(api, arena_api_key=key or None)
-log = open(ARENA / "logs" / "runs.jsonl", "a")
-for f in sorted((ARENA / "payloads" / day).glob("c*.json")):
+log = open(PIPELINE / "logs" / "runs.jsonl", "a")
+for f in sorted((PIPELINE / "payloads" / day).glob("c*.json")):
     if only and f.name.split("_")[0] not in only: continue
     p = json.loads(f.read_text()); cid = p["challenge_id"]; info = op.get(cid, {})
     nts, dl = info.get("next_target_start"), info.get("next_submission_deadline")

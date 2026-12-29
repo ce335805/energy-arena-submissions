@@ -10,20 +10,20 @@ from datetime import date
 from pathlib import Path
 import numpy as np
 
-ARENA = Path(__file__).resolve().parent
-for p in (ARENA, ARENA / "forecasters"):
+PIPELINE = Path(__file__).resolve().parent
+for p in (PIPELINE, PIPELINE / "forecasters"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
 
-FORECASTERS = ARENA / "forecasters"
+FORECASTERS = PIPELINE / "forecasters"
 
 
 def _run(script: str, *extra: str):
     """Each forecaster runs in its own Python process: the research folders all have a module named `common`
     (solar / wind / price), and the big feature tensors are freed after every target."""
     def f(D: date, refresh: bool) -> np.ndarray:
-        out = ARENA / "artifacts" / "tmp" / f"{script[:-3]}{'_' + extra[0] if extra else ''}_{D}.npy"
+        out = PIPELINE / "artifacts" / "tmp" / f"{script[:-3]}{'_' + extra[0] if extra else ''}_{D}.npy"
         out.parent.mkdir(parents=True, exist_ok=True); out.unlink(missing_ok=True)
         cmd = [sys.executable, str(FORECASTERS / script), D.isoformat(), *extra, "--out", str(out)]
         env = {k: v for k, v in os.environ.items() if k != "WX_DAY1_LAST"}       # each forecaster sets its own cutoff
@@ -47,7 +47,7 @@ REFRESH = {"on": True}          # run.py may switch data refresh off (e.g. for r
 def forecast(challenge_id: str, D: date) -> np.ndarray:
     cid = str(challenge_id).strip()
     if cid not in POINT:
-        raise RuntimeError(f"challenge {cid} is not handled by arena/ (supported: {sorted(POINT, key=int)})")
+        raise RuntimeError(f"challenge {cid} is not handled by pipeline/ (supported: {sorted(POINT, key=int)})")
     y = np.asarray(POINT[cid][1](D, REFRESH["on"]), dtype=float)
     if y.shape != (96,) or not np.isfinite(y).all():
         raise RuntimeError(f"challenge {cid}: forecast must be 96 finite values, got {y.shape}")
@@ -62,7 +62,7 @@ def build_payload(*, target_date: date, target_start, challenge_id: str, forecas
     from zoneinfo import ZoneInfo
     cid = str(challenge_id).strip()
     if cid not in POINT:
-        raise RuntimeError(f"challenge {cid} is not handled by arena/ (supported: {sorted(POINT, key=int)})")
+        raise RuntimeError(f"challenge {cid} is not handled by pipeline/ (supported: {sorted(POINT, key=int)})")
     if str(forecast_objective).lower() not in ("point", "mean", ""):
         raise RuntimeError(f"challenge {cid}: only point forecasts are supported ({forecast_objective})")
     tz = ZoneInfo(tz_name or "Europe/Berlin")

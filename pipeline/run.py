@@ -1,5 +1,5 @@
 """
-Daily runner: build payloads for the point challenges and save them to arena/payloads/<target day>/.
+Daily runner: build payloads for the point challenges and save them to pipeline/payloads/<target day>/.
 DRY RUN by default; sending needs --submit.
 
     cd arena && ../energy-arena-participate/.venv/bin/python run.py                 all 5 point challenges
@@ -14,9 +14,9 @@ import argparse, json, sys, time
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-ARENA = Path(__file__).resolve().parent
-REPO = ARENA.parent / "energy-arena-participate"
-sys.path[:0] = [str(REPO), str(ARENA)]
+PIPELINE = Path(__file__).resolve().parent
+REPO = PIPELINE.parent / "energy-arena-participate"
+sys.path[:0] = [str(REPO), str(PIPELINE)]
 import dispatch                                              # noqa: E402
 from arenalib import log                                       # noqa: E402
 from _challenge_catalog import get_active_challenge_lookup   # noqa: E402
@@ -24,7 +24,7 @@ from _starter_core import (DEFAULT_API_BASE, DEFAULT_TIMEZONE, _load_local_env_v
                            parse_target_start, save_payload_to_file, submit)
 from zoneinfo import ZoneInfo                                # noqa: E402
 
-PAYLOADS, LOGS = ARENA / "payloads", ARENA / "logs"
+PAYLOADS, LOGS = PIPELINE / "payloads", PIPELINE / "logs"
 
 
 def resolve(names: list[str]) -> list[str]:
@@ -68,7 +68,7 @@ def main():
             log(f"  FAILED: {type(exc).__name__}: {exc}"); summary.append((cid, name, D, "failed", str(exc)[:60])); continue
         out = save_payload_to_file(p, str(PAYLOADS / D.isoformat() / f"c{cid}_{name}.json"))
         v = p["values"]
-        log(f"  saved {out.relative_to(ARENA)}  mean {sum(v) / len(v):,.1f} {unit}  "
+        log(f"  saved {out.relative_to(PIPELINE)}  mean {sum(v) / len(v):,.1f} {unit}  "
             f"min {min(v):,.1f}  max {max(v):,.1f}  ({time.time() - t0:.0f} s)")
         status = "dry run"
         if a.submit:

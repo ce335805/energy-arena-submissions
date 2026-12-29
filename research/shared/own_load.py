@@ -7,7 +7,7 @@ every day (needed as training history), the MLP correction would need ~150 weekl
     data/long/load_forecast_own16.csv     index = local date, columns 0..95 (MW), day × 96 like data.to_daily_matrix
 
 Known at both deadlines: context ends at D−2. Sources (union, newest wins): research/load/16_chronos_adaptive/cache
-and arena/artifacts/load (live runs add the newest days).
+and pipeline/artifacts/load (live runs add the newest days).
 Usage: python -m shared.own_load        (re-export after new days were computed)
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ import numpy as np, pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "long" / "load_forecast_own16.csv"
 NAME = "chronos-3-small_u24_728d.npz"
-TABLES = [ROOT / "research" / "load" / "16_chronos_adaptive" / "cache" / NAME, ROOT / "arena" / "artifacts" / "load" / NAME]
+TABLES = [ROOT / "research" / "load" / "16_chronos_adaptive" / "cache" / NAME, ROOT / "pipeline" / "artifacts" / "load" / NAME]
 
 
 def export(until=None) -> pd.DataFrame:

@@ -8,7 +8,7 @@ Live Day-Ahead Price forecast (challenge 2, deadline 12:00 D−1) = research pri
     f_θ  3-seed MLP (128, α = 100) on residuals Y − B of days ≤ D−1
 
 Steps: solar.py / wind.py "prepare" with WX_DAY1_LAST=6 (own processes) → prices, fuel, outages, neighbour prices →
-research/price feature caches (until=D) → Chronos table (cached in arena/artifacts/price/) → MLP → predict.
+research/price feature caches (until=D) → Chronos table (cached in pipeline/artifacts/price/) → MLP → predict.
 """
 from __future__ import annotations
 import json, os, shutil, subprocess, sys, time, urllib.request

@@ -1,0 +1,56 @@
+"""Feature layer cache: data/gold/features/<target>/<feature_version>/<D>.parquet.
+
+feature_version = short hash of the builder's source code + its config, so changing either invalidates the cache
+(replaces the old 'prepared' marker logic, which reused caches for 3 h whatever data or code changed).
+"""
+from __future__ import annotations
+import hashlib
+import inspect
+import json
+import shutil
+import time
+from datetime import date
+from typing import Callable
+
+import pandas as pd
+
+from .lake import paths, store
+
+
+def _root(target: str):
+    return paths.gold() / "features" / target
+
+
+def version_of(builder: Callable, config: dict) -> str:
+    src = inspect.getsource(builder)
+    blob = src + "\n" + json.dumps(config, sort_keys=True, default=str)
+    return hashlib.sha256(blob.encode()).hexdigest()[:12]
+
+
+def get(target: str, D: date, builder: Callable, feature_version: str) -> pd.DataFrame:
+    d = _root(target) / feature_version
+    p = d / f"{D.isoformat()}.parquet"
+    if p.exists():
+        return pd.read_parquet(p)
+    df = builder(target, D)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / ".created").exists() or (d / ".created").write_text(str(time.time_ns()))
+    store.atomic_write_parquet(df, p)
+    return pd.read_parquet(p)                       # same dtypes on hit and miss
+
+
+def versions(target: str) -> list[str]:
+    r = _root(target)
+    return [v.name for v in r.iterdir() if v.is_dir()] if r.exists() else []
+
+
+def gc(keep: int = 2) -> None:
+    """Delete all but the `keep` most recently created versions per target."""
+    root = paths.gold() / "features"
+    if not root.exists():
+        return
+    for t in root.iterdir():
+        vs = sorted((v for v in t.iterdir() if v.is_dir()),
+                    key=lambda v: int((v / ".created").read_text()) if (v / ".created").exists() else 0)
+        for v in vs[:-keep] if keep else vs:
+            shutil.rmtree(v)

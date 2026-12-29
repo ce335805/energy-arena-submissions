@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Installed by pipeline/schedule/install.sh, which replaces __REPO__ with the repo path. Never submits. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>de.energyarena.rest</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__REPO__/energy-arena-participate/.venv/bin/python</string>
+    <string>-m</string><string>pipeline.scheduler</string>
+    <string>--group</string><string>rest</string>
+  </array>
+  <key>WorkingDirectory</key><string>__REPO__</string>
+  <!-- missed calendar events (Mac asleep) fire once on wake; RunAtLoad = after login -->
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>0</integer></dict>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>__REPO__/pipeline/logs/scheduler_rest.log</string>
+  <key>StandardErrorPath</key><string>__REPO__/pipeline/logs/scheduler_rest.log</string>
+</dict>
+</plist>

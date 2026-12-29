@@ -14,8 +14,9 @@ CLAUDE.md
 NOTES.md
 notes/
 
-# Data lake and downloaded data
-data/
+# Data lake and downloaded data (only the README describing the layers is tracked)
+data/*
+!data/README.md
 
 # Data files and run outputs anywhere in the tree (results are regenerable from code + data)
 *.csv

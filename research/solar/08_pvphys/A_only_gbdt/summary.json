@@ -1,0 +1,21 @@
+{
+ "method": "08 A only: 03_gbdt with MaStR capacity (small (300 it, lr .05))",
+ "Xmas/NY": 1328.2,
+ "spring": 2259.8,
+ "summer": 2623.6,
+ "autumn": 1582.0,
+ "test": 992.9,
+ "val_long": 2016.0,
+ "test_mae": 378.7,
+ "test_bias": 63.2,
+ "test_r2": 0.964,
+ "eval_wall_s": 8.0,
+ "eval_cpu_s": 22.0,
+ "ms_per_day": 157.1,
+ "chosen": "small (300 it, lr .05)",
+ "grid": {
+  "small (300 it, lr .05)": 2015.9944488036213,
+  "large (1000 it, lr .03)": 2077.066372455913
+ },
+ "select_s": 26.5
+}

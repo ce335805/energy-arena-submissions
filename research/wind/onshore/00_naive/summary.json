@@ -1,0 +1,18 @@
+{
+ "method": "00 naive persistence (D\u22122)",
+ "kind": "onshore",
+ "Xmas/NY": 14616.1,
+ "spring": 14190.3,
+ "summer": 9262.4,
+ "autumn": 11387.3,
+ "test": 12722.8,
+ "val_long": 12554.4,
+ "val_r2": -0.3551,
+ "test_mae": 10113.2,
+ "test_bias": -1341.4,
+ "test_r2": -0.3415,
+ "mean_actual_val": 13652.7,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1
+}

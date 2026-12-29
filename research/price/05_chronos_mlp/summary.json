@@ -1,0 +1,28 @@
+{
+ "method": "05 Chronos (1h, 728 d, cov=all) + MLP residual (\u03b1=100)",
+ "Xmas/NY": 17.61,
+ "spring": 22.49,
+ "summer": 32.99,
+ "autumn": 25.85,
+ "test": 50.83,
+ "val_long": 25.36,
+ "val_mae": 15.58,
+ "test_mae": 25.9,
+ "test_bias": 0.18,
+ "val_r2": 0.9158,
+ "test_r2": 0.8138,
+ "eval_wall_s": 3.5,
+ "chosen": "alpha=100",
+ "grid": {
+  "1.0": 25.640267332197805,
+  "10.0": 25.5458227691041,
+  "100.0": 25.360158012827256
+ },
+ "base": {
+  "res": "1h",
+  "ctx": 728,
+  "covset": "all",
+  "model": "chronos-3-small"
+ },
+ "select_s": 6.8
+}

@@ -1,0 +1,22 @@
+{
+ "method": "05 Chronos-3-small zero-shot, hourly cf, 728 d, cov pc12 + wind speed",
+ "kind": "offshore",
+ "Xmas/NY": 993.0,
+ "spring": 802.6,
+ "summer": 928.4,
+ "autumn": 890.1,
+ "test": 1200.5,
+ "val_long": 906.1,
+ "val_r2": 0.8514,
+ "test_mae": 885.5,
+ "test_bias": -46.6,
+ "test_r2": 0.765,
+ "mean_actual_val": 3294.1,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "base_days": 996,
+ "base_s_per_day": 0.251,
+ "base_total_s": 253.4,
+ "device": "mps"
+}

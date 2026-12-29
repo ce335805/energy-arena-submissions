@@ -1,0 +1,18 @@
+{
+ "method": "ref TSO day-ahead forecast (ENTSO-E)",
+ "kind": "onshore",
+ "Xmas/NY": 1856.0,
+ "spring": 1808.4,
+ "summer": 1652.1,
+ "autumn": 1585.0,
+ "test": 1974.9,
+ "val_long": 1728.9,
+ "val_r2": 0.9743,
+ "test_mae": 1403.8,
+ "test_bias": 74.5,
+ "test_r2": 0.9677,
+ "mean_actual_val": 13652.7,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1
+}

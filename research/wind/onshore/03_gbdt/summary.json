@@ -1,0 +1,24 @@
+{
+ "method": "03 GBDT pointwise, large (1000 it, lr .03)",
+ "kind": "onshore",
+ "Xmas/NY": 2705.7,
+ "spring": 2080.2,
+ "summer": 2450.9,
+ "autumn": 2278.0,
+ "test": 2787.6,
+ "val_long": 2389.8,
+ "val_r2": 0.9509,
+ "test_mae": 1993.1,
+ "test_bias": 600.8,
+ "test_r2": 0.9356,
+ "mean_actual_val": 13652.7,
+ "eval_wall_s": 43.6,
+ "eval_cpu_s": 201.6,
+ "ms_per_day": 1440.1,
+ "chosen": "large (1000 it, lr .03)",
+ "grid": {
+  "small (300 it, lr .05)": 2440.7368384427728,
+  "large (1000 it, lr .03)": 2389.7683068531633
+ },
+ "select_s": 46.1
+}

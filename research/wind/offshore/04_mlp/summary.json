@@ -1,0 +1,25 @@
+{
+ "method": "04 MLP daily (\u03b1=100, 3 seeds)",
+ "kind": "offshore",
+ "Xmas/NY": 1161.6,
+ "spring": 1098.3,
+ "summer": 937.7,
+ "autumn": 1007.5,
+ "test": 1592.6,
+ "val_long": 1054.7,
+ "val_r2": 0.7987,
+ "test_mae": 1290.5,
+ "test_bias": -686.8,
+ "test_r2": 0.5863,
+ "mean_actual_val": 3294.1,
+ "eval_wall_s": 10.4,
+ "eval_cpu_s": 40.4,
+ "ms_per_day": 288.5,
+ "chosen": "alpha=100",
+ "grid": {
+  "1.0": 1087.4725325801862,
+  "10.0": 1083.423427858287,
+  "100.0": 1054.737714574049
+ },
+ "select_s": 27.8
+}

@@ -1,0 +1,21 @@
+{
+ "method": "08 physics + GBDT (large (1000 it, lr .03))",
+ "Xmas/NY": 1323.2,
+ "spring": 1703.1,
+ "summer": 2329.5,
+ "autumn": 1460.8,
+ "test": 997.8,
+ "val_long": 1747.3,
+ "test_mae": 375.7,
+ "test_bias": 27.0,
+ "test_r2": 0.9636,
+ "eval_wall_s": 37.5,
+ "eval_cpu_s": 105.3,
+ "ms_per_day": 752.5,
+ "chosen": "large (1000 it, lr .03)",
+ "grid": {
+  "small (300 it, lr .05)": 1753.6193945403984,
+  "large (1000 it, lr .03)": 1747.2909941250027
+ },
+ "select_s": 33.6
+}

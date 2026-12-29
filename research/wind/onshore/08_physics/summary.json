@@ -1,0 +1,25 @@
+{
+ "method": "08 physics engine \u00d7 gain (MaStR turbines, hub-height wind, density, power curves)",
+ "kind": "onshore",
+ "Xmas/NY": 3276.8,
+ "spring": 2255.4,
+ "summer": 3174.6,
+ "autumn": 3125.6,
+ "test": 3628.7,
+ "val_long": 2986.3,
+ "val_r2": 0.9233,
+ "test_mae": 2657.4,
+ "test_bias": 639.0,
+ "test_r2": 0.8909,
+ "mean_actual_val": 13652.7,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "a0": {
+  "Xmas/NY": 0.561,
+  "spring": 0.561,
+  "summer": 0.559,
+  "autumn": 0.551,
+  "test": 0.551
+ }
+}

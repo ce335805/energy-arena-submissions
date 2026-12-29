@@ -1,0 +1,22 @@
+{
+ "method": "06 Chronos base + MLP residual correction (\u03b1=10)",
+ "Xmas/NY": 1272.7,
+ "spring": 1505.3,
+ "summer": 1818.2,
+ "autumn": 1745.0,
+ "test": 833.6,
+ "val_long": 1599.7,
+ "test_mae": 318.3,
+ "test_bias": 5.0,
+ "test_r2": 0.9746,
+ "eval_wall_s": 4.4,
+ "eval_cpu_s": 13.8,
+ "ms_per_day": 98.6,
+ "chosen": "alpha=10",
+ "grid": {
+  "1.0": 1613.1833299458656,
+  "10.0": 1599.7197285114314,
+  "100.0": 1640.8958422924445
+ },
+ "select_s": 9.8
+}

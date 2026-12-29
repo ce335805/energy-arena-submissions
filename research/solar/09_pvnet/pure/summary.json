@@ -1,0 +1,65 @@
+{
+ "method": "09 structured NN, pure (no physics inputs) (wd=0.01)",
+ "Xmas/NY": 1018.4,
+ "spring": 1954.0,
+ "summer": 2002.6,
+ "autumn": 1672.4,
+ "test": 1095.4,
+ "val_long": 1707.5,
+ "test_mae": 443.9,
+ "test_bias": -263.9,
+ "test_r2": 0.9561,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.2,
+ "chosen": "wd=0.01",
+ "grid_1seed": {
+  "wd=0.0001": 1676.2988669162917,
+  "wd=0.01": 1667.7584057513088
+ },
+ "select_s": 543.8,
+ "train_info": {
+  "Xmas/NY": {
+   "train_days": 681,
+   "new_epochs": [
+    56,
+    58
+   ],
+   "s": 54.8
+  },
+  "spring": {
+   "train_days": 758,
+   "new_epochs": [
+    43,
+    31
+   ],
+   "s": 39.6
+  },
+  "summer": {
+   "train_days": 849,
+   "new_epochs": [
+    43,
+    54
+   ],
+   "s": 58.1
+  },
+  "autumn": {
+   "train_days": 986,
+   "new_epochs": [
+    54,
+    33
+   ],
+   "s": 60.8
+  },
+  "test": {
+   "train_days": 1014,
+   "new_epochs": [
+    55,
+    62,
+    45
+   ],
+   "s": 120.1
+  }
+ },
+ "device": "mps"
+}

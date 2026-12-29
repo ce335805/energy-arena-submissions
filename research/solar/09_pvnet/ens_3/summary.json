@@ -1,0 +1,20 @@
+{
+ "method": "09 ensemble: \u2153 (06 + 08 ridge + 09 hybrid)",
+ "Xmas/NY": 1088.7,
+ "spring": 1467.0,
+ "summer": 1777.5,
+ "autumn": 1616.5,
+ "test": 797.2,
+ "val_long": 1509.1,
+ "test_mae": 302.2,
+ "test_bias": -33.7,
+ "test_r2": 0.9768,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "members": [
+  "06_chronos_mlp",
+  "08_pvphys/ridge",
+  "09_pvnet/hybrid"
+ ]
+}

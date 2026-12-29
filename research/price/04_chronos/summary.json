@@ -1,0 +1,30 @@
+{
+ "method": "04 Chronos-3-small zero-shot (1h, 728 d, cov=all)",
+ "Xmas/NY": 17.72,
+ "spring": 21.44,
+ "summer": 34.9,
+ "autumn": 26.97,
+ "test": 53.04,
+ "val_long": 26.07,
+ "val_mae": 15.39,
+ "test_mae": 25.37,
+ "test_bias": -4.81,
+ "val_r2": 0.911,
+ "test_r2": 0.7972,
+ "eval_wall_s": 0.0,
+ "config": {
+  "res": "1h",
+  "ctx": 728,
+  "covset": "all",
+  "model": "chronos-3-small"
+ },
+ "grid": {
+  "1h ctx=364d cov=none": 41.99923207597256,
+  "1h ctx=364d cov=fund": 27.47045182708135,
+  "1h ctx=364d cov=all": 26.85484717650461,
+  "1h ctx=728d cov=all": 26.072512552362742,
+  "15m ctx=56d cov=all": 27.223430615221883,
+  "15m ctx=91d cov=all": 27.234353682684095
+ },
+ "device": "mps"
+}

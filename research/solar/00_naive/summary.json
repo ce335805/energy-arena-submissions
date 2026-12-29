@@ -1,0 +1,15 @@
+{
+ "method": "00 naive persistence (D\u22122)",
+ "Xmas/NY": 2099.0,
+ "spring": 6061.4,
+ "summer": 4350.5,
+ "autumn": 5484.3,
+ "test": 3811.5,
+ "val_long": 4747.4,
+ "test_mae": 1475.2,
+ "test_bias": 92.4,
+ "test_r2": 0.4689,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1
+}

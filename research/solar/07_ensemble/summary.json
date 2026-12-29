@@ -1,0 +1,23 @@
+{
+ "method": "07 ensemble: mean of 06_chronos_mlp + 05_chronos",
+ "Xmas/NY": 1334.8,
+ "spring": 1399.0,
+ "summer": 1773.0,
+ "autumn": 1764.2,
+ "test": 909.1,
+ "val_long": 1580.7,
+ "test_mae": 358.4,
+ "test_bias": 30.2,
+ "test_r2": 0.9698,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "members": [
+  "06_chronos_mlp",
+  "05_chronos"
+ ],
+ "member_val_long": [
+  1599.7,
+  1665.9
+ ]
+}

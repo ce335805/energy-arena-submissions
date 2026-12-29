@@ -1,0 +1,22 @@
+{
+ "method": "01 naive (mix)",
+ "Xmas/NY": 35.4,
+ "spring": 47.9,
+ "summer": 54.74,
+ "autumn": 73.08,
+ "test": 105.0,
+ "val_long": 54.51,
+ "val_mae": 36.98,
+ "test_mae": 65.19,
+ "test_bias": -0.12,
+ "val_r2": 0.6109,
+ "test_r2": 0.2056,
+ "eval_wall_s": 0.0,
+ "chosen": "mix",
+ "grid": {
+  "d1": 55.90960475920356,
+  "d7": 75.3269956324921,
+  "mix": 54.507682658466024,
+  "classic": 68.15296447751948
+ }
+}

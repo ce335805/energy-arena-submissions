@@ -1,0 +1,32 @@
+{
+ "method": "09 physics + NN residual + residual load (own load forecast) (a0\u00b7e^s\u00b7P_phys + cap\u00b7b, wd=0.0001)",
+ "kind": "onshore",
+ "Xmas/NY": 2686.6,
+ "spring": 1986.9,
+ "summer": 2021.0,
+ "autumn": 2467.2,
+ "test": 2997.8,
+ "val_long": 2309.6,
+ "val_r2": 0.9541,
+ "test_mae": 2096.2,
+ "test_bias": 581.3,
+ "test_r2": 0.9255,
+ "mean_actual_val": 13652.7,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "chosen": "wd=0.0001",
+ "grid_1seed": {
+  "wd=0.0001": 2401.532054612958,
+  "wd=0.01": 2402.154676020915
+ },
+ "a0": {
+  "Xmas/NY": 0.561,
+  "spring": 0.561,
+  "summer": 0.559,
+  "autumn": 0.551,
+  "test": 0.551
+ },
+ "select_s": 478.2,
+ "device": "mps"
+}

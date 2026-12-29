@@ -1,0 +1,23 @@
+{
+ "method": "03 GBDT (large window=all)",
+ "Xmas/NY": 20.81,
+ "spring": 22.92,
+ "summer": 38.7,
+ "autumn": 40.49,
+ "test": 65.38,
+ "val_long": 32.0,
+ "val_mae": 19.9,
+ "test_mae": 35.52,
+ "test_bias": 3.4,
+ "val_r2": 0.8659,
+ "test_r2": 0.692,
+ "eval_wall_s": 73.9,
+ "chosen": "large window=all",
+ "grid": {
+  "small window=364": 32.85790898722707,
+  "small window=all": 32.30991750285566,
+  "large window=364": 32.64900730340833,
+  "large window=all": 31.996120540234017
+ },
+ "features": 51
+}

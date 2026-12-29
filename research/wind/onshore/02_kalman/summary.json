@@ -1,0 +1,27 @@
+{
+ "method": "02 Kalman dynamic regression (q=1e-06, no capacity data)",
+ "kind": "onshore",
+ "Xmas/NY": 2769.5,
+ "spring": 2297.2,
+ "summer": 2952.0,
+ "autumn": 3098.0,
+ "test": 3576.8,
+ "val_long": 2795.5,
+ "val_r2": 0.9328,
+ "test_mae": 2655.4,
+ "test_bias": 184.2,
+ "test_r2": 0.894,
+ "mean_actual_val": 13652.7,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "chosen": "q=1e-06",
+ "grid": {
+  "1e-07": 2842.3706326621677,
+  "1e-06": 2795.4837974924767,
+  "1e-05": 2856.0959165542154,
+  "0.0001": 3140.606153380621,
+  "0.001": 3843.587906261272
+ },
+ "select_s": 0.3
+}

@@ -1,0 +1,65 @@
+{
+ "method": "10a physics + NN residual (a0\u00b7e^s\u00b7P_phys + cap\u00b7b, wd=0.01)",
+ "Xmas/NY": 1066.7,
+ "spring": 1798.2,
+ "summer": 1764.6,
+ "autumn": 1629.4,
+ "test": 932.9,
+ "val_long": 1592.2,
+ "test_mae": 410.0,
+ "test_bias": -280.0,
+ "test_r2": 0.9682,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "chosen": "wd=0.01",
+ "grid_1seed": {
+  "wd=0.0001": 1605.2040761789135,
+  "wd=0.01": 1604.8949181691378
+ },
+ "select_s": 241.8,
+ "train_info": {
+  "Xmas/NY": {
+   "train_days": 681,
+   "new_epochs": [
+    37,
+    18
+   ],
+   "s": 16.1
+  },
+  "spring": {
+   "train_days": 758,
+   "new_epochs": [
+    33,
+    51
+   ],
+   "s": 27.4
+  },
+  "summer": {
+   "train_days": 849,
+   "new_epochs": [
+    43,
+    45
+   ],
+   "s": 32.4
+  },
+  "autumn": {
+   "train_days": 986,
+   "new_epochs": [
+    34,
+    29
+   ],
+   "s": 26.7
+  },
+  "test": {
+   "train_days": 1014,
+   "new_epochs": [
+    34,
+    22,
+    64
+   ],
+   "s": 51.9
+  }
+ },
+ "device": "mps"
+}

@@ -1,0 +1,25 @@
+{
+ "method": "06 Chronos base + MLP residual correction (\u03b1=100)",
+ "kind": "offshore",
+ "Xmas/NY": 990.2,
+ "spring": 901.9,
+ "summer": 876.4,
+ "autumn": 867.1,
+ "test": 1107.7,
+ "val_long": 910.2,
+ "val_r2": 0.8501,
+ "test_mae": 835.5,
+ "test_bias": 74.7,
+ "test_r2": 0.7999,
+ "mean_actual_val": 3294.1,
+ "eval_wall_s": 4.1,
+ "eval_cpu_s": 14.9,
+ "ms_per_day": 106.5,
+ "chosen": "alpha=100",
+ "grid": {
+  "1.0": 972.8445469687157,
+  "10.0": 980.8387995611942,
+  "100.0": 910.2147503352953
+ },
+ "select_s": 9.9
+}

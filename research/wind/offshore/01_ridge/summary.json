@@ -1,0 +1,27 @@
+{
+ "method": "01 ridge, power-curve features (\u03b1=100)",
+ "kind": "offshore",
+ "Xmas/NY": 1176.4,
+ "spring": 938.9,
+ "summer": 889.6,
+ "autumn": 1038.6,
+ "test": 1418.7,
+ "val_long": 1016.8,
+ "val_r2": 0.8129,
+ "test_mae": 1063.7,
+ "test_bias": -771.6,
+ "test_r2": 0.6717,
+ "mean_actual_val": 3294.1,
+ "eval_wall_s": 1.9,
+ "eval_cpu_s": 1.8,
+ "ms_per_day": 13.2,
+ "chosen": "alpha=100",
+ "grid": {
+  "1": 1018.7807972115041,
+  "100": 1016.7928980986284,
+  "10000.0": 1022.9400144564787,
+  "100000.0": 1195.1152416872915,
+  "1000000.0": 1842.0121608636682
+ },
+ "select_s": 8.4
+}

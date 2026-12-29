@@ -1,0 +1,19 @@
+{
+ "method": "05 Chronos-3-small zero-shot, hourly cf, 728 d, cov GHI + clear-sky",
+ "Xmas/NY": 1547.7,
+ "spring": 1445.0,
+ "summer": 1832.4,
+ "autumn": 1805.4,
+ "test": 1056.8,
+ "val_long": 1665.9,
+ "test_mae": 423.4,
+ "test_bias": 55.4,
+ "test_r2": 0.9592,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "base_days": 1029,
+ "base_s_per_day": 0.474,
+ "base_total_s": 490.9,
+ "device": "mps"
+}

@@ -1,0 +1,24 @@
+{
+ "method": "08 physics + ridge (alpha=100)",
+ "Xmas/NY": 1362.9,
+ "spring": 1665.8,
+ "summer": 2085.5,
+ "autumn": 1797.0,
+ "test": 1059.8,
+ "val_long": 1747.2,
+ "test_mae": 465.1,
+ "test_bias": 129.8,
+ "test_r2": 0.9589,
+ "eval_wall_s": 0.4,
+ "eval_cpu_s": 0.7,
+ "ms_per_day": 4.7,
+ "chosen": "alpha=100",
+ "grid": {
+  "alpha=0.1": 1827.8938624156401,
+  "alpha=1": 1816.9430355488446,
+  "alpha=10": 1782.2258058257637,
+  "alpha=100": 1747.2211607998172,
+  "alpha=1000": 1865.785768590338
+ },
+ "select_s": 3.0
+}

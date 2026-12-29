@@ -1,0 +1,26 @@
+{
+ "method": "07 ensemble: mean of 06_chronos_mlp + 01_ridge",
+ "kind": "onshore",
+ "Xmas/NY": 2274.3,
+ "spring": 1954.0,
+ "summer": 2322.0,
+ "autumn": 2153.2,
+ "test": 2583.6,
+ "val_long": 2180.5,
+ "val_r2": 0.9591,
+ "test_mae": 1895.8,
+ "test_bias": 484.4,
+ "test_r2": 0.9447,
+ "mean_actual_val": 13652.7,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "members": [
+  "06_chronos_mlp",
+  "01_ridge"
+ ],
+ "member_val_long": [
+  2309.6,
+  2357.0
+ ]
+}

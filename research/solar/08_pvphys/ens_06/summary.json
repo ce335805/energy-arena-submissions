@@ -1,0 +1,19 @@
+{
+ "method": "08 ensemble: \u00bd (06_chronos_mlp + 08 ridge)",
+ "Xmas/NY": 1202.1,
+ "spring": 1346.6,
+ "summer": 1775.8,
+ "autumn": 1708.6,
+ "test": 843.2,
+ "val_long": 1527.3,
+ "test_mae": 331.2,
+ "test_bias": 67.4,
+ "test_r2": 0.974,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1,
+ "members": [
+  "06_chronos_mlp",
+  "08_pvphys/ridge"
+ ]
+}

@@ -1,0 +1,61 @@
+# Rule of thumb: only code (+ READMEs that describe the experiments) goes into git.
+
+# Third-party starter repo: its own git repo, kept separate
+energy-arena-participate/
+
+# Secrets and environments
+.env
+.env.*
+**/.venv/
+
+# Personal notes, learning material, plans and Claude instructions: local only
+docs/
+CLAUDE.md
+NOTES.md
+notes/
+
+# Data lake and downloaded data
+data/
+
+# Data files and run outputs anywhere in the tree (results are regenerable from code + data)
+*.csv
+*.parquet
+*.feather
+*.png
+*.jpg
+*.svg
+*.pdf
+*.npz
+*.npy
+*.pkl
+*.pt
+*.json
+*.jsonl
+*.log
+*.txt
+*.zip
+*.gz
+# exception: hyperparameters chosen on validation, read by the live forecasters (tiny)
+!research/**/summary.json
+
+# Generated result tables (from compare.py)
+research/**/results.md
+
+# Caches, logs, run artifacts
+__pycache__/
+*.pyc
+research/**/cache/
+research/**/logs/
+arena/artifacts/
+arena/logs/
+arena/scores/
+arena/payloads/
+pipeline/artifacts/
+pipeline/logs/
+pipeline/scores/
+pipeline/payloads/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

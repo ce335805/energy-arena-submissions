@@ -1,0 +1,18 @@
+{
+ "method": "05a Chronos history only (no weather) \u2014 diagnostic",
+ "kind": "onshore",
+ "Xmas/NY": 10768.7,
+ "spring": 10704.7,
+ "summer": 7325.0,
+ "autumn": 9598.0,
+ "test": 11218.3,
+ "val_long": 9699.6,
+ "val_r2": 0.1911,
+ "test_mae": 9162.3,
+ "test_bias": -1461.3,
+ "test_r2": -0.043,
+ "mean_actual_val": 13652.7,
+ "eval_wall_s": 0.0,
+ "eval_cpu_s": 0.0,
+ "ms_per_day": 0.1
+}

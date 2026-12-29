@@ -1,0 +1,31 @@
+{
+ "method": "02 LEAR (window=364 \u03b1=0.003 asinh=False)",
+ "Xmas/NY": 21.82,
+ "spring": 22.65,
+ "summer": 45.61,
+ "autumn": 42.86,
+ "test": 80.02,
+ "val_long": 35.02,
+ "val_mae": 21.14,
+ "test_mae": 39.62,
+ "test_bias": -10.88,
+ "val_r2": 0.8394,
+ "test_r2": 0.5386,
+ "eval_wall_s": 8.6,
+ "chosen": "window=364 \u03b1=0.003 asinh=False",
+ "grid": {
+  "window=364 \u03b1=0.003 asinh=False": 35.023014891229224,
+  "window=364 \u03b1=0.003 asinh=True": 42.05477799008235,
+  "window=364 \u03b1=0.01 asinh=False": 35.25545771365304,
+  "window=364 \u03b1=0.01 asinh=True": 41.70682540449029,
+  "window=364 \u03b1=0.03 asinh=False": 37.21412672289729,
+  "window=364 \u03b1=0.03 asinh=True": 44.2251068624842,
+  "window=all \u03b1=0.003 asinh=False": 35.51653085332391,
+  "window=all \u03b1=0.003 asinh=True": 41.35716434937559,
+  "window=all \u03b1=0.01 asinh=False": 35.91711702583185,
+  "window=all \u03b1=0.01 asinh=True": 41.78324388576988,
+  "window=all \u03b1=0.03 asinh=False": 38.58822065753508,
+  "window=all \u03b1=0.03 asinh=True": 44.47696012836508
+ },
+ "features": 49
+}

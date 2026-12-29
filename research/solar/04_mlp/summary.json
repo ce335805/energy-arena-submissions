@@ -1,0 +1,22 @@
+{
+ "method": "04 MLP daily (\u03b1=10, 3 seeds)",
+ "Xmas/NY": 1286.0,
+ "spring": 2052.2,
+ "summer": 2429.2,
+ "autumn": 2056.7,
+ "test": 1104.2,
+ "val_long": 1999.8,
+ "test_mae": 488.1,
+ "test_bias": 193.2,
+ "test_r2": 0.9554,
+ "eval_wall_s": 8.0,
+ "eval_cpu_s": 31.6,
+ "ms_per_day": 225.5,
+ "chosen": "alpha=10",
+ "grid": {
+  "1.0": 2001.6350221740254,
+  "10.0": 1999.753437338706,
+  "100.0": 2380.1426685134634
+ },
+ "select_s": 17.4
+}

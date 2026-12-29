@@ -1,0 +1,21 @@
+{
+ "method": "03 GBDT pointwise, small (300 it, lr .05)",
+ "Xmas/NY": 1430.2,
+ "spring": 2370.4,
+ "summer": 2592.1,
+ "autumn": 1650.9,
+ "test": 985.6,
+ "val_long": 2068.2,
+ "test_mae": 377.3,
+ "test_bias": 118.3,
+ "test_r2": 0.9645,
+ "eval_wall_s": 6.4,
+ "eval_cpu_s": 25.2,
+ "ms_per_day": 179.7,
+ "chosen": "small (300 it, lr .05)",
+ "grid": {
+  "small (300 it, lr .05)": 2068.1517757449124,
+  "large (1000 it, lr .03)": 2093.0673072757136
+ },
+ "select_s": 26.3
+}

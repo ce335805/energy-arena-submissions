@@ -1,6 +1,6 @@
 # 09 — physics-structured neural network (one shared net for all 55 cells)
 
-> **Chosen direction for solar (2026-12-26): the hybrid variant.** Roadmap: [`docs/06_solar_focus.md`](../../../docs/06_solar_focus.md).
+> **Chosen direction for solar (2026-12-26): the hybrid variant.**
 
 ```
 for every cell c, quarter-hour t:   x_{c,t} = [cell weather, sun geometry, MaStR archetype mix, season, weekend, snow]

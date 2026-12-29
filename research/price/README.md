@@ -19,7 +19,7 @@ Chronos grid (val_long): history only 42.0 · + fundamentals (load/solar/wind/RL
 **26.1 (728 d)** · native 15-min, 56/91 d context 27.2. "Extra covariates" = TTF gas, CO₂ (EUA tracker), REMIT outages
 DE + FR, neighbour prices FR NL BE AT CH CZ PL DK1 NO2 (D−1, past only).
 
-![comparison](comparison.png)
+Comparison plot and full table: run `compare.py` (writes `comparison.png`, `results.md`).
 
 ## Lessons
 1. **The test window is a different regime**: mean 244 €/MWh (val blocks 90–220), gas 85 vs 45 €/MWh in summer, spikes to

@@ -30,7 +30,7 @@ BACKTEST = {"load": ("research/load/16_chronos_adaptive/seeds", None),        # 
 def backtest(name):
     p = BACKTEST[name]
     if isinstance(p, tuple):
-        return {"val_long": 1660.0, "test": 1452.0}                            # docs/learning/03_load_winner.md (10 seeds)
+        return {"val_long": 1660.0, "test": 1452.0}                            # model 16, 10-seed backtest
     s = json.loads((A.ROOT / p).read_text()); return {"val_long": s["val_long"], "test": s["test"]}
 
 

@@ -31,7 +31,7 @@ Run: `python pvphys.py` (first time: MaStR parse 1.5 min + weather download ~30 
 | A_only_gbdt: 03 with MaStR capacity only | 2,016 | 993 | |
 | ens_06: ½ (06 Chronos+MLP + 08 ridge) | **1,527** | 843 | 07 ensemble 1,581 / 909 |
 
-The "08_pvphys" row in `../results.md` is the ridge variant: ridge and GBDT tie on validation
+The "08_pvphys" row in the solar results table (`../compare.py`) is the ridge variant: ridge and GBDT tie on validation
 (1,747.2 vs 1,747.3), and ridge is 15× faster.
 
 ## Lessons

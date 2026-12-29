@@ -11,11 +11,10 @@ archived from 2024-02-01 only → ~22 months of training data before the first v
 
 > **Focus (2026-12-26): model 10a residual**: a deterministic physics engine (pvlib + MaStR register) gives the first
 > forecast, a shared neural network learns the difference to reality. (Supersedes 09 hybrid as the working model.)
-> Why and roadmap: [`docs/06_solar_focus.md`](../../docs/06_solar_focus.md); working plan: [`plan.md`](plan.md).
 
 ## Results
 
-![comparison](comparison.png)
+Comparison plot and full table: run `compare.py` (writes `comparison.png`, `results.md`).
 
 | method | val_long | Xmas/NY | spring | summer | autumn | test | test R² | skill val / test | total time ¹ | ms / forecast day ² |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -68,7 +67,7 @@ archived from 2024-02-01 only → ~22 months of training data before the first v
    ridge and GBDT go from ~2,050 to 1,747 on val (−14 to −16 %). Most of that comes from geography + physics;
    the better capacity alone gives −3 to −4 %. On the Nov/Dec test window nothing changes much: in winter the
    error is fog, snow and low sun, not geography. 06 + 08 averaged gives the best val so far (1,527).
-   Details: `08_pvphys/README.md`, `08_pvphys/diagnostics.png`.
+   Details: `08_pvphys/README.md`.
 6. **Learning the conversion instead of fixing it (09).** One small net g_θ, shared by all 55 cells, maps cell
    weather + sun geometry + archetype mix to power per MW, and the national sum is trained against the actuals.
    It beats the fixed physics in winter (Xmas/NY 976 vs 1,363) but loses in spring. The hybrid, with P_phys as

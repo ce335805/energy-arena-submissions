@@ -76,9 +76,8 @@ The single-run test numbers in the table were lucky seeds (13: 1,335 vs a mean o
 Ridge instead of the MLP on the 16 base: val 1,684 / test 1,469 (α=1), simpler but worse on test and at Xmas.
 
 Notes: 05–13 use the long history (2020+, `shared/history.py`), hyper-parameters chosen on 4 validation blocks
-(`shared/protocol.py`), never on test. 05 numbers vary by about ±70 MW with the random seed (see `05_mlp/seedstudy.png`).
+(`shared/protocol.py`), never on test. 05 numbers vary by about ±70 MW with the random seed (`05_mlp/seedstudy.py`).
 Real day-ahead weather forecasts instead of actual temperature cost the MLP about +45 MW (`05_mlp/weatherstudy.py`).
-Caution for model 05 (overfitting, seed noise, rules for changes): see `docs/notes/load_05_mlp_notes.md` (local notes, not in git).
 
 Arena leaderboard, `NaiveBenchmark`, 7 days to 2026-12-10: 1,689. This matches
 our 01 (1,748), not our 00 (7,641), which strongly suggests the Arena's benchmark

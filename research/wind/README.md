@@ -7,9 +7,9 @@ never observations — so the models learn with the forecast errors they will me
 
 > **Focus (2026-12-27): model 09 + residual load** (`09_phys_resid_rl`): physics engine (MaStR turbines → hub-height
 > wind → power curve) gives the first forecast, a shared neural network learns the difference, with the forecast
-> residual load as signal for economic curtailment. Why and roadmap: [`docs/07_wind_focus.md`](../../docs/07_wind_focus.md).
+> residual load as signal for economic curtailment.
 
-![overview](overview.png)
+Overview plot and per-kind tables: run `compare.py` (writes `overview.png`, `<kind>/comparison.png`, `<kind>/results.md`).
 
 ## Results
 
@@ -49,7 +49,7 @@ never observations — so the models learn with the forecast errors they will me
 | 09 + forecast residual load | 968 | 1,251 | 838 | 893 | 824 | 1,139 | | 29 % | ~30 s |
 | ref TSO forecast | 773 | 916 | 653 | 679 | 817 | 1,139 | 0.892 / 0.788 | 23 % | – |
 
-RMSE in MW. nRMSE = val RMSE / mean actual. Full tables incl. skill and ms/day: `onshore/results.md`, `offshore/results.md`.
+RMSE in MW. nRMSE = val RMSE / mean actual. Full tables incl. skill and ms/day: run `compare.py`.
 Speed: GPU (Apple MPS) only for Chronos (0.25–0.5 s per forecast day, context grows to 728 d); CPU methods run the
 5 windows in 5 parallel processes; onshore and offshore chains overlapped (total ≈ 15 min wall).
 

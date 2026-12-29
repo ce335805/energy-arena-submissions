@@ -59,9 +59,11 @@ def rows(M: pd.DataFrame, known_at, source: str = "pipeline") -> pd.DataFrame:
 
 
 def save(M: pd.DataFrame, known_at, source: str = "pipeline") -> int:
-    """Change-only append of a day × 96 matrix to silver; returns the number of new values."""
+    """Change-only append of a day × 96 matrix to silver (under the lake lock); returns the number of new values."""
+    from pipeline import locking
     from pipeline.lake import store
-    return store.append_timeseries(TABLE, rows(M, known_at, source))
+    with locking.lock():
+        return store.append_timeseries(TABLE, rows(M, known_at, source))
 
 
 def daily(days: pd.DatetimeIndex) -> pd.DataFrame:

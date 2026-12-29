@@ -127,7 +127,7 @@ def append_timeseries(table: str, rows: pd.DataFrame) -> int:
 
 
 def append_events(table: str, rows: pd.DataFrame) -> int:
-    """Append unseen (event_id, revision) rows into an events table; returns the number added."""
+    """Append unseen (event_id, revision, start, end) rows into an events table; returns the number added."""
     return _append(table, rows, "events")
 
 

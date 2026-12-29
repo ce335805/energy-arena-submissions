@@ -6,7 +6,7 @@ Shared plumbing for the live forecasters.
 - incremental cache updates of data/long/*.csv (fetch only the last few days, merge, atomic write)
 """
 from __future__ import annotations
-import importlib.util, sys, time
+import importlib.util, subprocess, sys, time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 import pandas as pd
@@ -119,12 +119,11 @@ def is_prepared(tag: str, D: date, max_age_h: float = 3.0) -> bool:
 
 def ensure_own_load(D: date):
     """Our load forecast for D (load model 16 base, shared/own_load.py) replaces the TSO load forecast as input of
-    wind 09+RL and price 05. If D is missing, run the load forecaster first (computes + exports the base for D)."""
-    import subprocess
-    p = LONG / "load_forecast_own16.csv"
-    if p.exists() and D.isoformat() in pd.read_csv(p, index_col=0).index:
+    wind 09+RL and price 05. If D is missing in silver, run the load forecaster first (computes + saves the base)."""
+    from shared import own_load
+    if own_load.has_day(D):
         return
     log(f"  own load forecast for {D} missing → forecasters/load.py first")
     r = subprocess.run([sys.executable, str(PIPELINE / "forecasters" / "load.py"), D.isoformat()])
-    if r.returncode or D.isoformat() not in pd.read_csv(p, index_col=0).index:
+    if r.returncode or not own_load.has_day(D):
         raise RuntimeError(f"own load forecast for {D} could not be produced")

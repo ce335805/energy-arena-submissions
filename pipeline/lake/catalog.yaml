@@ -44,10 +44,15 @@ series:
   wx.temperature_2m.d1.pop8: {table: weather_temp, source: openmeteo, dataset: temp_dayahead, unit: degC, resolution: 1h, known: "prevrun:4h"}
   wx.temperature_2m.d2.pop8: {table: weather_temp, source: openmeteo, dataset: temp_dayahead, unit: degC, resolution: 1h, known: "prevrun:4h"}
 
+  # the SUBMITTED load forecast (load_m16_mlp = base + MLP residual), real 15-min slots, written by forecast_store
   forecast.load.own: {table: own_forecasts, source: pipeline, dataset: load, unit: MW, resolution: 15min, known: issued}
 
 # Weather point series: wx.<variable>.d<N>.<point_set>.<point>  (point set in the id: point names repeat across sets)
 patterns:
+  # load model 16 Chronos BASE (no MLP) = load input of wind 09 + price 05 (research/shared/own_load.py).
+  # Day × 96 WALL-CLOCK slots: series sNN = slot NN (local NN/4 h), valid_time = local midnight of the day.
+  # Stored per slot, not per UTC instant, because DST days still have 96 model slots (92/100 real quarter-hours).
+  - {regex: '^forecast\.load\.m16_base\.s(0\d|[1-8]\d|9[0-5])$', table: own_forecasts, source: pipeline, dataset: load_m16_base, unit: MW, resolution: 1D, known: issued}
   - {regex: '^wx\.[a-z0-9_]+\.d[12]\.solar\.[^.]+$',      table: weather_solar,         source: openmeteo, dataset: solar_points,         unit: varies, resolution: 1h, known: "prevrun:4h"}
   - {regex: '^wx\.[a-z0-9_]+\.d[12]\.solar_grid\.[^.]+$', table: weather_solar_grid,    source: openmeteo, dataset: solar_grid_points,    unit: varies, resolution: 1h, known: "prevrun:4h"}
   - {regex: '^wx\.[a-z0-9_]+\.d[12]\.onshore\.[^.]+$',    table: weather_wind_onshore,  source: openmeteo, dataset: wind_onshore_points,  unit: varies, resolution: 1h, known: "prevrun:4h"}

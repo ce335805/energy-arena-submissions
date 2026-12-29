@@ -45,7 +45,7 @@ def read_series(path: Path) -> pd.Series:
 def update_series(path: Path, fetch, days_back: int = 3, until: date | None = None, retries: int = 3) -> pd.Series:
     """Append fresh data to a cached UTC series: fetch(start, end) for [last cached day − days_back, until].
     Overlapping values are replaced by the fresh ones (revisions)."""
-    from shared.history import _atomic_csv
+    import os
     old = read_series(path)
     if not downloads_enabled():
         return old
@@ -61,7 +61,7 @@ def update_series(path: Path, fetch, days_back: int = 3, until: date | None = No
         new = new.iloc[:, 0]
     new.index = pd.to_datetime(new.index, utc=True)
     s = pd.concat([old, new.dropna()]).sort_index(); s = s[~s.index.duplicated(keep="last")]
-    _atomic_csv(s.rename(old.name), path)
+    tmp = path.with_suffix(f".{os.getpid()}.tmp"); s.rename(old.name).to_csv(tmp); os.replace(tmp, path)
     log(f"  {path.name}: {old.index.max():%Y-%m-%d %H:%M} → {s.index.max():%Y-%m-%d %H:%M} UTC")
     return s
 

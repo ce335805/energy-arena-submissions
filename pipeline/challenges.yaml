@@ -1,0 +1,10 @@
+# Energy Arena DE_LU point challenges. Times are Europe/Berlin; D = target day.
+#   deadline        submission deadline
+#   history_until   actuals the models may use (end of that day)
+#   weather_cutoff  latest weather-forecast issue time the models may use
+#   truth           silver series the Arena scores against (ENTSO-E per challenge metadata; wind: SMARD)
+"20": {target: load,          objective: point, deadline: "D-1 18:00", history_until: "D-2 24:00", weather_cutoff: "D-1 18:00", truth: load.actual.entsoe,         unit: MW}
+"4":  {target: solar,         objective: point, deadline: "D-1 18:00", history_until: "D-2 24:00", weather_cutoff: "D-1 18:00", truth: solar.actual.entsoe,        unit: MW}
+"6":  {target: wind_onshore,  objective: point, deadline: "D-1 18:00", history_until: "D-2 24:00", weather_cutoff: "D-1 18:00", truth: wind_onshore.actual.smard,  unit: MW}
+"64": {target: wind_offshore, objective: point, deadline: "D-1 18:00", history_until: "D-2 24:00", weather_cutoff: "D-1 18:00", truth: wind_offshore.actual.smard, unit: MW}
+"2":  {target: price,         objective: point, deadline: "D-1 12:00", history_until: "D-1 24:00", weather_cutoff: "D-1 10:00", truth: price.da.DE_LU,             unit: EUR/MWh}

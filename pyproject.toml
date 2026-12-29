@@ -1,6 +1,10 @@
 [tool.pytest.ini_options]
 testpaths = ["pipeline/tests"]
 addopts = "-q -m 'not network and not lake'"
+filterwarnings = [
+    # pandas 2.3 × numpy: even pd.Timedelta("1h") warns; library-level, not our code
+    "ignore:The 'generic' unit for NumPy timedelta is deprecated:DeprecationWarning",
+]
 markers = [
     "network: calls a live external API (run with: pytest -m network)",
     "lake: reads the real local data lake under data/ (run with: pytest -m lake)",

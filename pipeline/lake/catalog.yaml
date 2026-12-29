@@ -1,0 +1,54 @@
+# Every series in the silver layer.
+#   table      silver table it lives in (see TABLES in catalog.py)
+#   source/dataset   primary ingest module and dataset that produce it
+#   known      rule for known_at when only the valid time is known (backfill, archive APIs):
+#                lag:<timedelta>      known_at = valid_time + lag
+#                dayahead:<HH:MM>     known_at = (local day of valid_time − 1 day) at HH:MM Europe/Berlin
+#                prevrun:<timedelta>  Open-Meteo previous_dayN: known_at = valid_time − N days + delay (N from ".dN.")
+#                issued               must be given by the writer (own forecasts)
+#   model_input  false = benchmark only, never a feature (no TSO forecasts as inputs)
+#   fallback   other source/dataset pairs that produce the SAME series when the primary fails
+
+series:
+  load.actual.entsoe:        {table: power, source: entsoe, dataset: load_actual, unit: MW, resolution: 15min, known: "lag:1h"}
+  load.actual.smard:         {table: power, source: smard,  dataset: load_actual, unit: MW, resolution: 15min, known: "lag:1D"}
+  solar.actual.entsoe:       {table: power, source: entsoe, dataset: solar_actual, unit: MW, resolution: 15min, known: "lag:2D"}
+  solar.actual.smard:        {table: power, source: smard,  dataset: solar_actual, unit: MW, resolution: 15min, known: "lag:1D"}
+  wind_onshore.actual.smard: {table: power, source: smard,  dataset: wind_onshore_actual, unit: MW, resolution: 15min, known: "lag:1D"}
+  wind_offshore.actual.smard: {table: power, source: smard, dataset: wind_offshore_actual, unit: MW, resolution: 15min, known: "lag:1D"}
+  solar.capacity.entsoe:         {table: power, source: entsoe, dataset: capacity_solar, unit: MW, resolution: 1Y, known: "lag:0h"}
+  wind_onshore.capacity.entsoe:  {table: power, source: entsoe, dataset: capacity_wind_onshore, unit: MW, resolution: 1Y, known: "lag:0h"}
+  wind_offshore.capacity.entsoe: {table: power, source: entsoe, dataset: capacity_wind_offshore, unit: MW, resolution: 1Y, known: "lag:0h"}
+
+  load.forecast.tso:          {table: benchmarks, source: entsoe, dataset: load_forecast_tso, unit: MW, resolution: 15min, known: "dayahead:10:00", model_input: false, fallback: [smard/load_forecast_tso]}
+  solar.forecast.tso:         {table: benchmarks, source: entsoe, dataset: solar_forecast_tso, unit: MW, resolution: 15min, known: "dayahead:18:00", model_input: false}
+  wind_onshore.forecast.tso:  {table: benchmarks, source: entsoe, dataset: wind_onshore_forecast_tso, unit: MW, resolution: 15min, known: "dayahead:18:00", model_input: false}
+  wind_offshore.forecast.tso: {table: benchmarks, source: entsoe, dataset: wind_offshore_forecast_tso, unit: MW, resolution: 15min, known: "dayahead:18:00", model_input: false}
+
+  price.da.DE_LU: {table: prices, source: entsoe, dataset: price_da_DE_LU, unit: EUR/MWh, resolution: 15min, known: "dayahead:13:00", fallback: [energycharts/price_da_DE_LU]}
+  price.da.FR:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.NL:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.BE:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.AT:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.CH:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.CZ:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.PL:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.DK_1:  {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.NO_2:  {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+
+  fuel.gas_ttf: {table: market, source: yahoo, dataset: fuel, unit: EUR/MWh, resolution: 1D, known: "lag:22h"}
+  fuel.co2:     {table: market, source: yahoo, dataset: fuel, unit: EUR/t,   resolution: 1D, known: "lag:22h"}
+
+  # 8-city population-weighted temperature: archive values for the past, forecast values for the next days
+  wx.temperature_2m.pop8:    {table: weather_temp, source: openmeteo, dataset: temp_long, unit: degC, resolution: 1h, known: "lag:1h"}
+  wx.temperature_2m.d1.pop8: {table: weather_temp, source: openmeteo, dataset: temp_dayahead, unit: degC, resolution: 1h, known: "prevrun:4h"}
+  wx.temperature_2m.d2.pop8: {table: weather_temp, source: openmeteo, dataset: temp_dayahead, unit: degC, resolution: 1h, known: "prevrun:4h"}
+
+  forecast.load.own: {table: own_forecasts, source: pipeline, dataset: load, unit: MW, resolution: 15min, known: issued}
+
+# Weather point series: wx.<variable>.d<N>.<point_set>.<point>  (point set in the id: point names repeat across sets)
+patterns:
+  - {regex: '^wx\.[a-z0-9_]+\.d[12]\.solar\.[^.]+$',      table: weather_solar,         source: openmeteo, dataset: solar_points,         unit: varies, resolution: 1h, known: "prevrun:4h"}
+  - {regex: '^wx\.[a-z0-9_]+\.d[12]\.solar_grid\.[^.]+$', table: weather_solar_grid,    source: openmeteo, dataset: solar_grid_points,    unit: varies, resolution: 1h, known: "prevrun:4h"}
+  - {regex: '^wx\.[a-z0-9_]+\.d[12]\.onshore\.[^.]+$',    table: weather_wind_onshore,  source: openmeteo, dataset: wind_onshore_points,  unit: varies, resolution: 1h, known: "prevrun:4h"}
+  - {regex: '^wx\.[a-z0-9_]+\.d[12]\.offshore\.[^.]+$',   table: weather_wind_offshore, source: openmeteo, dataset: wind_offshore_points, unit: varies, resolution: 1h, known: "prevrun:4h"}

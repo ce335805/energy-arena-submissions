@@ -1,7 +1,8 @@
-"""Feature layer cache: data/gold/features/<target>/<feature_version>/<D>.parquet.
+"""Feature layer cache: data/gold/features/<target>/<feature_version>/<D>__<data hash>.parquet.
 
-feature_version = short hash of the builder's source code + its config, so changing either invalidates the cache
-(replaces the old 'prepared' marker logic, which reused caches for 3 h whatever data or code changed).
+Key = (target, feature_version, D, data_stamp). feature_version = short hash of the builder's source code + config;
+data_stamp = what the inputs were (e.g. the run's max known_at per silver table). Code, config OR data changing
+invalidates the entry (replaces the old 'prepared' marker logic, which reused caches for 3 h whatever changed).
 """
 from __future__ import annotations
 import hashlib
@@ -27,9 +28,10 @@ def version_of(builder: Callable, config: dict) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 
-def get(target: str, D: date, builder: Callable, feature_version: str) -> pd.DataFrame:
+def get(target: str, D: date, builder: Callable, feature_version: str, *, data_stamp) -> pd.DataFrame:
     d = _root(target) / feature_version
-    p = d / f"{D.isoformat()}.parquet"
+    h = hashlib.sha256(json.dumps(data_stamp, sort_keys=True, default=str).encode()).hexdigest()[:10]
+    p = d / f"{D.isoformat()}__{h}.parquet"
     if p.exists():
         return pd.read_parquet(p)
     df = builder(target, D)

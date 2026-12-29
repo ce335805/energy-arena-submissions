@@ -51,10 +51,12 @@ def _series(sid: str, D: date) -> np.ndarray | None:
 
 
 def live_rmse(cid: str, D: date, days: int) -> tuple[float, int]:
-    """sqrt(mean RMSE²) over the last `days` target days before D; submitted run preferred, else the latest run."""
+    """sqrt(mean RMSE²) over the last `days` target days before D; submitted run preferred, else the latest live run."""
     from .steps.score import read
     s = read()
     s = s[(s.challenge_id == cid) & (s.D < D.isoformat()) & (s.D >= (D - timedelta(days=days)).isoformat())]
+    if "hindcast" in s:
+        s = s[~s.hindcast.astype(bool)]                    # hindcasts saw data from after the deadline
     if s.empty:
         return float("nan"), 0
     s = s.sort_values(["submitted", "run_id"]).groupby("D").tail(1)

@@ -113,8 +113,14 @@ def files(legacy_dir: Path) -> list[Path]:
 
 
 def import_legacy(legacy_dir: Path | None = None, dry_run: bool = True) -> pd.DataFrame:
-    """Import every known legacy file; returns one summary row per file. Idempotent."""
+    """Import every known legacy file; returns one summary row per file. Only for ORIGINAL legacy files: files the
+    bridge (export_legacy) wrote carry silver's latest values with a fresh mtime, so re-importing them would give
+    revised values an early known_at (leakage). Such folders are refused."""
+    from .export_legacy import MARKER
     legacy_dir = legacy_dir or paths.LEGACY
+    if (legacy_dir / MARKER).exists():
+        raise RuntimeError(f"{legacy_dir} was written by the bridge (export_legacy); import the original files instead, "
+                           "e.g. data/long.bak-2026-12-29")
     rows = []
     for p in files(legacy_dir):
         raw, clean = _convert(p)
@@ -173,7 +179,9 @@ if __name__ == "__main__":
     if "--seed-points" in args:
         seed_points(); print("weather point snapshots written")
     else:
-        s = import_legacy(dry_run="--run" not in args)
-        if "--run" in args:
-            import_reference()
+        from ..locking import lock
+        with lock():
+            s = import_legacy(dry_run="--run" not in args)
+            if "--run" in args:
+                import_reference()
         print(s.to_string(index=False))

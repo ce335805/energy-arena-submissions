@@ -5,7 +5,16 @@ bounds:                      # physical / plausible range of every value
   wind_onshore:  {min: 0,     max: 75000}
   wind_offshore: {min: 0,     max: 12000}
   price:         {min: -500,  max: 1000}
-solar_night: {max_mw: 50, hours: [0, 1, 2, 3, 4, 21, 22, 23]}     # local hours in December–February safe for all of DE
+solar_night:                 # a slot is night if the sun is below sun_below_deg at all corner points of DE (start + end)
+  max_mw: 50
+  sun_below_deg: -2
+  points: [[55.0, 8.3], [54.5, 13.5], [47.5, 7.6], [47.5, 13.0]]     # [lat, lon]: Sylt, Rügen, Basel, Berchtesgaden
+inputs:                      # ingest datasets each challenge's model reads; a failed dataset (no fallback) blocks it
+  "20": [entsoe/load_actual, openmeteo/temp_long, openmeteo/temp_dayahead]
+  "4":  [entsoe/solar_actual, openmeteo/solar_points, openmeteo/solar_grid_points]
+  "6":  [openmeteo/wind_onshore_points, openmeteo/solar_points, openmeteo/temp_long, openmeteo/temp_dayahead]
+  "64": [openmeteo/wind_offshore_points, openmeteo/solar_points, openmeteo/temp_long, openmeteo/temp_dayahead]
+  "2":  [entsoe/price_da_DE_LU, openmeteo/temp_long, openmeteo/temp_dayahead, yahoo/gas_ttf, yahoo/co2]
 day_over_day_warn: 0.5       # |mean(D) − mean(previous forecast)| / mean(previous) above this → warn
 freshness:                   # inputs that must reach the information set's history_until
   "20": {series: [load.actual.entsoe], level: block}

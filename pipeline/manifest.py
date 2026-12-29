@@ -38,6 +38,7 @@ class Run:
     challenges: dict[str, dict] = field(default_factory=dict)      # cid → {status, model_id, error}
     findings: list[dict] = field(default_factory=list)
     data_stamp: dict[str, str] = field(default_factory=dict)       # silver table → max known_at
+    hindcast: bool = False             # started after the earliest deadline of its challenges: not a live forecast
 
     @classmethod
     def new(cls, D: date) -> "Run":

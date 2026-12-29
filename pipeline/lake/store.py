@@ -5,7 +5,9 @@ silver: append_timeseries / append_events / read_table. Yearly partitions, chang
 """
 from __future__ import annotations
 import json
+import contextlib
 import os
+import tempfile
 import re
 from pathlib import Path
 from typing import Iterator
@@ -24,10 +26,16 @@ EPS = 1e-9
 
 def atomic_write_parquet(df: pd.DataFrame, path: Path, arrow_schema: pa.Schema | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
     table = pa.Table.from_pandas(df, schema=arrow_schema, preserve_index=arrow_schema is None)
-    pq.write_table(table, tmp)
-    os.replace(tmp, path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")   # unique per writer
+    os.close(fd)
+    try:
+        pq.write_table(table, tmp)
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(tmp)
+        raise
 
 
 # ── bronze ──────────────────────────────────────────────────────────────────────────────────────────────────

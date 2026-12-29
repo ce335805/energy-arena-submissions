@@ -1,4 +1,5 @@
-"""Against the real local lake (pytest -m lake): silver reproduces every legacy file exactly."""
+"""Against the real local lake (pytest -m lake): silver's backfilled rows reproduce every legacy file exactly.
+(Live ingest adds newer revisions afterwards, so only source='legacy' rows are compared.)"""
 import os
 from pathlib import Path
 
@@ -16,7 +17,7 @@ REF = Path(os.environ.get("LEGACY_REF", paths.LEGACY))
 @pytest.fixture(scope="module")
 def exported(tmp_path_factory):
     out = tmp_path_factory.mktemp("export")
-    return out, export_legacy.export(out_dir=out)
+    return out, export_legacy.export(out_dir=out, sources=["legacy"])
 
 
 def _read(p):

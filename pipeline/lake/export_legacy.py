@@ -38,8 +38,14 @@ WEATHER = {"solar_weather_dayahead.parquet": ("weather_solar", "solar_points"),
 WX = re.compile(r"^wx\.(?P<var>[a-z0-9_]+)\.d(?P<n>\d)\.(?P<set>[a-z_]+)\.(?P<point>.+)$")
 
 
+_SOURCES: list[str] | None = None        # set by export(sources=…): restrict to rows of these sources
+
+
 def _latest(table: str, series_ids: list[str] | None = None) -> pd.DataFrame:
-    t = store.read_table(table, filters=[("series_id", "in", series_ids)] if series_ids else None)
+    f = [("series_id", "in", series_ids)] if series_ids else []
+    if _SOURCES:
+        f.append(("source", "in", _SOURCES))
+    t = store.read_table(table, filters=f or None)
     if t.empty:
         return t
     return t.sort_values("known_at", kind="stable").drop_duplicates(["series_id", "valid_time"], keep="last")
@@ -130,8 +136,23 @@ def _export_outages(out: Path) -> list[Path]:
     return written
 
 
-def export(files: list[str] | None = None, out_dir: Path | None = None) -> list[Path]:
+MARKER = ".written_by_export_legacy"   # backfill refuses folders with this marker (would back-date live values)
+
+
+def export(files: list[str] | None = None, out_dir: Path | None = None, sources: list[str] | None = None) -> list[Path]:
+    """sources=["legacy"] exports only backfilled rows (migration parity check); default = all sources, latest value."""
+    global _SOURCES
+    _SOURCES = sources
+    try:
+        return _export(files, out_dir)
+    finally:
+        _SOURCES = None
+
+
+def _export(files: list[str] | None, out_dir: Path | None) -> list[Path]:
     out = out_dir or paths.LEGACY
+    out.mkdir(parents=True, exist_ok=True)
+    (out / MARKER).write_text(pd.Timestamp.now(tz="UTC").isoformat())
     names = files or [*SIMPLE, *CAPACITY, *MULTI, *WEATHER]
     written = [p for n in names if n != "outages" for p in [_export_one(n, out)] if p is not None]
     if files is None or "outages" in files:
@@ -140,5 +161,7 @@ def export(files: list[str] | None = None, out_dir: Path | None = None) -> list[
 
 
 if __name__ == "__main__":
-    for p in export(sys.argv[1:] or None):
-        print(f"  wrote {p}")
+    from ..locking import lock
+    with lock():
+        for p in export(sys.argv[1:] or None):
+            print(f"  wrote {p}")

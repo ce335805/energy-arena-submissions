@@ -69,12 +69,24 @@ def _step(run: Run, name: str, fn) -> object:
 
 def main(D: date, targets: list[str] | None = None, steps: list[str] | None = None, *,
          ingest_fn=None, export_fn=None, forecasters=None, report_fn=None) -> Run:
+    from .locking import lock
+    with lock():                                                   # one writer of silver/gold at a time
+        return _main(D, targets, steps, ingest_fn=ingest_fn, export_fn=export_fn, forecasters=forecasters,
+                     report_fn=report_fn)
+
+
+def _main(D, targets, steps, *, ingest_fn, export_fn, forecasters, report_fn) -> Run:
     cids = resolve_targets(targets)
     steps = steps or STEPS
     run = Run.new(D)
     run.challenges = {cid: {"status": "pending", "model_id": challenges.get(cid)["model"]} for cid in cids}
+    from .infoset import infoset
+    run.hindcast = bool(cids) and pd.Timestamp(run.started_at) > min(infoset(c, D).deadline for c in cids)
+    if run.hindcast:
+        print(f"note: {D} is past its deadline → hindcast run (stored, but not submittable and not a live score)")
     run.save()
     fallbacks: list[str] = []
+    failed_inputs: list[str] = []
 
     if "ingest" in steps:
         def do_ingest(s):
@@ -84,6 +96,7 @@ def main(D: date, targets: list[str] | None = None, steps: list[str] | None = No
             s.detail["failed"] = rep.failed
             fallbacks.extend(f"{k} → {v.used}" for k, v in rep.per_dataset.items() if v.status == "fallback")
             fallbacks.extend(f"{k} FAILED: {v.error}" for k, v in rep.per_dataset.items() if v.status == "failed")
+            failed_inputs.extend(k for k, v in rep.per_dataset.items() if v.status == "failed")
         _step(run, "ingest", do_ingest)
         run.data_stamp = _data_stamp()
 
@@ -120,7 +133,9 @@ def main(D: date, targets: list[str] | None = None, steps: list[str] | None = No
                     prev[cid] = forecast_store.load_forecast(D - timedelta(days=1), cid).to_numpy()
                 except LookupError:
                     pass
-            found = qa.check(D, values, fallbacks=fallbacks, previous=prev)
+            failed_steps = [x.name for x in run.steps if x.status == "failed" and x.name in ("ingest", "export")]
+            found = qa.check(D, values, fallbacks=fallbacks, previous=prev, failed_inputs=failed_inputs,
+                             failed_steps=failed_steps)
             run.findings = [f.to_dict() for f in found]
             bad = qa.blocked(found)
             for cid in values:

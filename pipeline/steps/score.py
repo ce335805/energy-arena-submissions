@@ -11,10 +11,10 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from .. import challenges, forecast_store
+from .. import challenges, forecast_store, manifest
 from ..lake import asof, paths, store
 
-COLUMNS = ["run_id", "challenge_id", "D", "submitted", "rmse", "mae", "bias", "r2", "truth_source"]
+COLUMNS = ["run_id", "challenge_id", "D", "submitted", "hindcast", "rmse", "mae", "bias", "r2", "truth_source"]
 
 
 def _path():
@@ -55,10 +55,11 @@ def run(today: date | None = None) -> pd.DataFrame:
             y = asof.series(truth, t[0], t[-1] + pd.Timedelta("15min")).reindex(t).to_numpy(dtype=float)
             if not np.isfinite(y).all():
                 continue                                   # truth day incomplete → try again tomorrow
+            hind = {r.run_id for r in manifest.runs_for(date.fromisoformat(D)) if r.hindcast}
             for run_id, r in g.groupby("run_id"):
                 p = r.sort_values("target_time").value.to_numpy(dtype=float)
                 rows.append({"run_id": run_id, "challenge_id": str(cid), "D": D,
-                             "submitted": (run_id, str(cid), D) in sub, **metrics(p, y), "truth_source": truth})
+                             "submitted": (run_id, str(cid), D) in sub, "hindcast": run_id in hind, **metrics(p, y), "truth_source": truth})
     out = pd.DataFrame(rows, columns=COLUMNS).sort_values(["D", "challenge_id", "run_id"], ignore_index=True)
     store.atomic_write_parquet(out, _path())
     return out

@@ -80,6 +80,12 @@ def select(D: date, cid: str, run_id: str | None = None) -> tuple[manifest.Run |
 
 
 def _record(row: dict) -> None:
+    from .locking import lock
+    with lock():
+        _record_locked(row)
+
+
+def _record_locked(row: dict) -> None:
     p = paths.gold() / "submissions" / "part.parquet"
     old = pd.read_parquet(p) if p.exists() else pd.DataFrame()
     store.atomic_write_parquet(pd.concat([old, pd.DataFrame([row])], ignore_index=True) if len(old) else
@@ -111,8 +117,12 @@ def submit(D: date, targets: list[str] | None = None, run_id: str | None = None,
         if why:
             lines.append(f"  skip {cid:>3} {name:<14} {why}")
             continue
-        values = forecast_store.load_forecast(D, cid, run.run_id).to_numpy()
-        payload = payload_from_values(cid, D, values)
+        try:
+            values = forecast_store.load_forecast(D, cid, run.run_id).to_numpy()
+            payload = payload_from_values(cid, D, values)
+        except (LookupError, RuntimeError) as e:          # e.g. forecast row lost: skip this one, keep the others
+            lines.append(f"  skip {cid:>3} {name:<14} {e}")
+            continue
         left = (dl - now).total_seconds() / 3600
         warns = sum(1 for f in run.findings if f.get("challenge_id") == cid and f.get("level") == "warn")
         lines.append(f"  send {cid:>3} {name:<14} run {run.run_id}  QA passed ({warns} warn)  n={len(values)}  mean {values.mean():>10,.1f}  "

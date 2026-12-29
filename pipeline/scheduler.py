@@ -7,15 +7,13 @@ It never submits; each run ends with a macOS notification (QA status + path of r
     python -m pipeline.scheduler [--group price|rest]      (what launchd runs; plists in pipeline/schedule/)
 """
 from __future__ import annotations
-import contextlib
-import fcntl
 import subprocess
 from datetime import timedelta
 
 import pandas as pd
 
 from . import challenges, manifest
-from .lake import paths
+from .locking import lock
 from .infoset import infoset
 
 SAFETY = pd.Timedelta("45min")
@@ -43,19 +41,6 @@ def _run(D, cids):
 def _notify(text: str) -> None:
     safe = text.replace("\\", "/").replace('"', "'")
     subprocess.run(["osascript", "-e", f'display notification "{safe}" with title "Energy Arena pipeline"'], check=False)
-
-
-@contextlib.contextmanager
-def lock():
-    """Exclusive lock across processes: both plists fire at login; ingest/export must not run concurrently."""
-    p = paths.gold() / "scheduler.lock"
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with open(p, "w") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)              # blocks until the other tick is done
-        try:
-            yield
-        finally:
-            fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def tick(now: pd.Timestamp | None = None, groups: list[str] | None = None, *, run_fn=_run, notify_fn=_notify) -> list[str]:

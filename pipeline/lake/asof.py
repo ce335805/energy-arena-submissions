@@ -14,9 +14,12 @@ def _utc(t) -> pd.Timestamp:
     return t.tz_localize("UTC") if t.tz is None else t.tz_convert("UTC")
 
 
-def series(series_id: str, start, end, cutoff=None) -> pd.Series:
-    """Values of one series for valid_time in [start, end), as known at cutoff. UTC index, name = series_id."""
+def series(series_id: str, start, end, cutoff=None, purpose: str = "model") -> pd.Series:
+    """Values of one series for valid_time in [start, end), as known at cutoff. UTC index, name = series_id.
+    purpose="model" refuses benchmark-only series (model_input: false, the TSO forecasts); use "benchmark" for them."""
     s = catalog.get(series_id)
+    if not s.model_input and purpose != "benchmark":
+        raise ValueError(f"{series_id} is benchmark-only (model_input: false); read it with purpose='benchmark'")
     filters = [("series_id", "=", series_id), ("valid_time", ">=", _utc(start)), ("valid_time", "<", _utc(end))]
     if cutoff is not None:
         filters.append(("known_at", "<=", _utc(cutoff)))
@@ -28,9 +31,9 @@ def series(series_id: str, start, end, cutoff=None) -> pd.Series:
     return out
 
 
-def frame(series_ids: list[str], start, end, cutoff=None) -> pd.DataFrame:
+def frame(series_ids: list[str], start, end, cutoff=None, purpose: str = "model") -> pd.DataFrame:
     """Several series side by side (outer-joined on valid_time; missing values are NaN)."""
-    cols = [series(i, start, end, cutoff) for i in series_ids]
+    cols = [series(i, start, end, cutoff, purpose) for i in series_ids]
     return pd.concat(cols, axis=1).sort_index()[series_ids]
 
 

@@ -41,10 +41,10 @@ def backtest(cid: str) -> dict:
     return {k: s[k] for k in ("val_long", "test") if k in s}
 
 
-def _series(sid: str, D: date) -> np.ndarray | None:
+def _series(sid: str, D: date, purpose: str = "model") -> np.ndarray | None:
     t = challenges.slots(D)
     try:
-        v = asof.series(sid, t[0], t[-1] + pd.Timedelta("15min")).reindex(t).to_numpy(dtype=float)
+        v = asof.series(sid, t[0], t[-1] + pd.Timedelta("15min"), purpose=purpose).reindex(t).to_numpy(dtype=float)
     except Exception:
         return None
     return v if np.isfinite(v).any() else None
@@ -82,7 +82,7 @@ def _plot(D: date, run: manifest.Run, path: Path) -> None:
         yest = _series(c["truth"], D - timedelta(days=1))
         if yest is not None:
             ax.plot(np.arange(len(yest)) / 4, yest, color="0.55", lw=1, label="actual D−1")
-        tso = _series(TSO[c["target"]], D) if c["target"] in TSO else None
+        tso = _series(TSO[c["target"]], D, purpose="benchmark") if c["target"] in TSO else None
         if tso is not None:
             ax.plot(np.arange(len(tso)) / 4, tso, color="tab:orange", lw=1, ls="--", label="TSO (comparison only)")
         if f is not None:

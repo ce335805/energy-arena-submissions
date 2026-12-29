@@ -1,0 +1,15 @@
+# QA gate for point forecasts. level: block (no submission possible) | warn (shown in the report)
+bounds:                      # physical / plausible range of every value
+  load:          {min: 25000, max: 90000}
+  solar:         {min: 0,     max: 120000}
+  wind_onshore:  {min: 0,     max: 75000}
+  wind_offshore: {min: 0,     max: 12000}
+  price:         {min: -500,  max: 1000}
+solar_night: {max_mw: 50, hours: [0, 1, 2, 3, 4, 21, 22, 23]}     # local hours in December–February safe for all of DE
+day_over_day_warn: 0.5       # |mean(D) − mean(previous forecast)| / mean(previous) above this → warn
+freshness:                   # inputs that must reach the information set's history_until
+  "20": {series: [load.actual.entsoe], level: block}
+  "2":  {series: [price.da.DE_LU], level: block}
+  "4":  {series: [solar.actual.entsoe], level: warn}
+  "6":  {series: [wind_onshore.actual.smard], level: warn}
+  "64": {series: [wind_offshore.actual.smard], level: warn}

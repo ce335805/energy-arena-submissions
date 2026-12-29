@@ -43,8 +43,13 @@ def _daily(s: pd.Series) -> pd.DataFrame:
 
 
 def _csv(name):
-    s = pd.read_csv(ROOT / "data" / "long" / name, index_col=0).iloc[:, 0]; s.index = pd.to_datetime(s.index, utc=True)
-    return s
+    """Legacy file name → series from the lake (kept as a name map so the call sites read unchanged)."""
+    from shared import entsoe_data, lakeio
+    if name == "da_price_entsoe.csv":
+        return lakeio.series("price.da.DE_LU").rename("eur_mwh")
+    if name == "load_forecast_entsoe.csv":                     # TSO forecast: research comparison variant only
+        return entsoe_data.load_forecast()
+    raise KeyError(name)
 
 
 def _gain(P, Y, days):

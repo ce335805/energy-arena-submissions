@@ -64,3 +64,24 @@ def _keys(task):
 def test_loader_matches_golden(key):
     from pipeline.tests.parity import snapshot
     _equal(snapshot.LOADERS[key](), _golden(key))
+
+
+@pytest.mark.parametrize("key", _keys("TASK4"))
+def test_task4_loader_matches_golden(key):
+    from pipeline.tests.parity import snapshot
+    _equal(snapshot.LOADERS[key](), _golden(key))
+
+
+@pytest.mark.parametrize("zone", ["DE_LU", "FR"])
+def test_outages_match_golden_after_dedupe(zone):
+    from shared import market_data
+    key = ["mrid", "revision", "start"]
+    got = market_data.outages(zone).sort_values(key, kind="stable").reset_index(drop=True)
+    want = _golden(f"market_data.outages:{zone}").sort_values(key, kind="stable").reset_index(drop=True)
+    _equal(got, want)
+
+
+def test_unknown_weather_tag_raises():
+    from shared import weather_forecast as wf
+    with pytest.raises(KeyError, match="wind_onshore_dense"):
+        wf.load_points_dayahead("wind_onshore_dense", {}, wf.WIND_VARS, wf.WIND_START)

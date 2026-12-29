@@ -9,7 +9,7 @@ Test: the physics engine (windphys) knows nothing about prices or solar. If the 
     r = actual / (a0 · P_phys)
 drops in quarter-hours with negative prices / high solar, at the same forecast wind. We also check whether the
 best existing models (07 ensemble, 09) still make a systematic error in those hours (= exploitable).
-Prices: ENTSO-E day-ahead DE_LU (cached data/long/da_price_entsoe.csv). → <kind>/09_phys_resid/curtailment.png
+Prices: ENTSO-E day-ahead DE_LU (data lake, silver price.da.DE_LU). → <kind>/09_phys_resid/curtailment.png
 """
 import os, sys, numpy as np, pandas as pd
 from pathlib import Path
@@ -17,21 +17,13 @@ sys.path.insert(0, "."); sys.path.insert(0, "..")
 import common as C, windphys as W
 from shared import data, smard_gen
 
-ROOT = Path(__file__).resolve().parents[2]; PC = ROOT / "data" / "long" / "da_price_entsoe.csv"
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def prices() -> pd.Series:
-    if PC.exists():
-        s = pd.read_csv(PC, index_col=0, parse_dates=True).iloc[:, 0]; s.index = pd.to_datetime(s.index, utc=True); return s
-    from dotenv import load_dotenv; from entsoe import EntsoePandasClient
-    load_dotenv(ROOT / "energy-arena-participate" / ".env"); c = EntsoePandasClient(api_key=os.environ["ENTSOE_API_KEY"])
-    parts, s = [], pd.Timestamp("2024-02-25", tz="Europe/Berlin")
-    while s < pd.Timestamp.now(tz="Europe/Berlin"):
-        e = min(s + pd.Timedelta(days=90), pd.Timestamp.now(tz="Europe/Berlin").normalize() + pd.Timedelta(days=1))
-        parts.append(c.query_day_ahead_prices("DE_LU", start=s, end=e)); s = e
-    p = pd.concat(parts); p = p[~p.index.duplicated()].tz_convert("UTC")
-    p = p.resample("15min").ffill()                       # hourly prices (until Oct 2025) → quarter-hours
-    p.to_frame("eur_mwh").to_csv(PC); return p
+    """ENTSO-E day-ahead price DE_LU, €/MWh, UTC (from the data lake)."""
+    from shared import lakeio
+    return lakeio.series("price.da.DE_LU").rename("eur_mwh")
 
 
 def main():

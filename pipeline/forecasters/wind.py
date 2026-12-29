@@ -6,8 +6,7 @@ Live Wind forecasts (challenge 6 onshore, 64 offshore) = research wind 09_phys_r
     load = OUR load forecast (load model 16 base), no TSO forecast is used
     3 seeds, weight decay as chosen on validation (summary.json), trained on all days ≤ D−2
 
-Steps: refresh both wind weather archives, SMARD wind actuals (the wind target), own load forecast for D →
-rebuild research/wind caches for BOTH kinds (rload needs both) → train → predict.
+Steps: own load forecast for D → rebuild research/wind caches from the lake (weather archives, SMARD actuals) for BOTH kinds (rload needs both) → train → predict.
 Needs fresh solar caches (features.pkl ghi, 08 phys.pkl for rload) → run solar.py first (pipeline.daily does: solar before wind).
 """
 from __future__ import annotations
@@ -30,17 +29,11 @@ TAG = f"wind{C.wf.wx_suffix()}"
 
 
 def refresh_data(D: date):
-    from shared import smard_gen, weather_forecast as wf
     if not A.is_prepared(f"solar{C.wf.wx_suffix()}", D):          # wind features use solar ghi + rload solar P
         import subprocess
         A.log("  solar caches not fresh → solar.py prepare first")
         if subprocess.run([sys.executable, str(Path(__file__).with_name("solar.py")), "prepare", D.isoformat()]).returncode:
             raise RuntimeError("solar prepare failed")
-    for k in ("onshore", "offshore"):
-        A.update_parquet(A.LONG / f"wind_{k}_weather_dayahead.parquet",
-                         lambda s, e, k=k: wf._download_points(wf.WIND_POINTS[k], wf.WIND_VARS, s, e), D)
-        A.update_series(A.LONG / f"smard_wind_{k}.csv",
-                        lambda a, b, k=k: smard_gen._download(smard_gen.MODULES[f"wind_{k}"], a, b))
     A.ensure_own_load(D)
     for k in ("onshore", "offshore"):
         C.build(k, refresh=True); W.build(k, refresh=True)

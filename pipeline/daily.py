@@ -6,7 +6,6 @@ Default D = tomorrow. Never submits: submission is `python -m pipeline.submit` (
 """
 from __future__ import annotations
 import argparse
-import os
 import sys
 import traceback
 from datetime import date, timedelta
@@ -37,7 +36,6 @@ def resolve_targets(targets: list[str] | None) -> list[str]:
 
 def _default_forecasters() -> dict[str, Callable[[date], np.ndarray]]:
     from . import dispatch                                         # forecasters run as subprocesses
-    os.environ["PIPELINE_NO_DOWNLOAD"] = "1"                       # the ingest step already fetched everything
     return {cid: (lambda D, f=f: f(D, True)) for cid, (_, f, _) in dispatch.POINT.items()}
 
 

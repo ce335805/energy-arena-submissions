@@ -24,7 +24,7 @@ import pandas as pd
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
-from pipeline.lake import asof, catalog, reference as _reference, store  # noqa: E402
+from pipeline.lake import asof, reference as _reference, store  # noqa: E402
 
 TZ = "Europe/Berlin"
 _ALL = (pd.Timestamp("1900-01-01", tz="UTC"), pd.Timestamp("2200-01-01", tz="UTC"))

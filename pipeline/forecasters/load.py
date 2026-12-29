@@ -9,12 +9,13 @@ Same code path as the backtest (research/load/16_chronos_adaptive + 13_chronos_r
   - the day index is extended to D (features.build(until=D))
   - temperature for D−1, D is the current forecast (backtest: actuals → expect ≈ +45 MW RMSE)
   - the Chronos base table is cached in pipeline/artifacts/load/ (seeded from the research cache)
+Inputs (load, temperature, holidays) come from the data lake; the ingest step is the only downloader.
 """
 from __future__ import annotations
 import shutil, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from datetime import date, timedelta
+from datetime import date
 import numpy as np, pandas as pd
 import arenalib as A
 
@@ -22,17 +23,8 @@ GRID, CTX, MODEL, KIND, ALPHA = "u24", 728, "chronos-3-small", "mlp", 1.0
 CACHE = A.ARTIFACTS / "load"
 
 
-def refresh_data(D: date):
-    from shared import entsoe_data, weather
-    c = entsoe_data._client()
-    A.update_series(A.LONG / "load_entsoe.csv", lambda a, b: c.query_load("DE_LU", start=a, end=b))
-    A.update_series(A.LONG / "temperature_long.csv",
-                    lambda a, b: weather._download(a.date(), D + timedelta(days=1)), until=D + timedelta(days=1))
-
-
 def predict(D: date, refresh: bool = True) -> np.ndarray:
-    if refresh:
-        refresh_data(D)
+    """refresh is accepted for the CLI and ignored: inputs come from the lake (filled by the ingest step)."""
     from shared import features
     m16 = A.load_module("m16", A.RESEARCH / "load/16_chronos_adaptive/model.py")
     CACHE.mkdir(parents=True, exist_ok=True)

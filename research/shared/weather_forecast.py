@@ -14,7 +14,6 @@ from __future__ import annotations
 from datetime import date
 import numpy as np, pandas as pd
 from . import lakeio
-from .weather import CITIES
 
 VARS = ["temperature_2m_previous_day1", "temperature_2m_previous_day2"]
 DAYAHEAD_GRID = (pd.Timestamp("2021-01-01", tz="UTC"), "1h")      # consumers index the full hourly grid

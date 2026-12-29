@@ -14,21 +14,10 @@ from __future__ import annotations
 import pandas as pd
 from . import history, lakeio
 
-ENV = history.lakeio._ROOT / "energy-arena-participate" / ".env"
 START_YEAR = history.START_YEAR
 FIRST_DAY = pd.Timestamp("2018-10-01", tz="Europe/Berlin")      # DE_LU bidding zone starts here
 SOLAR_FIRST = pd.Timestamp("2023-12-01", tz="Europe/Berlin")
 WIND_PSR = {"onshore": "B19", "offshore": "B18"}
-
-
-def _client():
-    """ENTSO-E API client (only the live forecasters still use it; removed with their download code)."""
-    from entsoe import EntsoePandasClient
-    key = next((l.split("=", 1)[1].strip().strip("\"'") for l in ENV.read_text().splitlines()
-                if l.startswith("ENTSOE_API_KEY=")), "")
-    if not key:
-        raise RuntimeError("ENTSOE_API_KEY missing in .env")
-    return EntsoePandasClient(api_key=key)
 
 
 def load_entsoe(refresh: bool = True) -> pd.Series:

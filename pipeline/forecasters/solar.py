@@ -4,8 +4,8 @@ Live Solar forecast (challenge 4) = research solar 10a (pvlib physics per MaStR 
     ŷ_c = a0 · exp(s_θ(x_c)) · P_phys,c + cap_c · b_θ(x_c),   ŷ = Σ_c ŷ_c ≥ 0
     3 seeds, weight decay 0.01 (chosen on validation), trained on all days ≤ D−2 (backtest: ≤ window start − 2)
 
-Steps: refresh the two weather archives (PV points + MaStR cells, Open-Meteo previous runs, day1 ≤ 14:00 / day2)
-and ENTSO-E actuals → rebuild research/solar caches (features.pkl, 08 phys.pkl + cells.pkl) → train → predict.
+Steps: rebuild research/solar caches from the lake (PV points + MaStR cells weather archives, Open-Meteo previous
+runs, day1 ≤ 14:00 / day2; ENTSO-E actuals) (features.pkl, 08 phys.pkl + cells.pkl) → train → predict.
 Training takes ~30 s on MPS, so the nets are simply retrained on every run.
 """
 from __future__ import annotations
@@ -27,17 +27,7 @@ TAG = f"solar{C.wf.wx_suffix()}"             # prepared-stamp name (wx6 for the 
 
 
 def refresh_data(D: date):
-    from shared import entsoe_data, weather_forecast as wf
-    A.update_parquet(A.LONG / "solar_weather_dayahead.parquet", wf._download_solar, D)
-    tab, _ = pvphys.cells(pvphys.units())
-    pts = {c: (r.lat, r.lon, r.GW, r.region) for c, r in tab.iterrows()}
-    A.update_parquet(A.LONG / "solar_mastr_grid_weather_dayahead.parquet",
-                     lambda s, e: wf._download_points(pts, pvphys.VARS, s, e), D)
-    if C.wf.DAY1_LAST_HOUR == 14 and A.downloads_enabled():   # actuals = training target; price (wx6) needs only physics
-        try:
-            entsoe_data.solar_entsoe(refresh=True)
-        except Exception as exc:                        # ENTSO-E often overloaded: train on the cached days
-            A.log(f"  WARNING solar actuals not refreshed ({str(exc)[:80]}); using cached data")
+    """Rebuild the research caches from the lake (weather archives, actuals, capacity)."""
     C.build(refresh=True); pvphys.build(refresh=True)
     A.mark_prepared(TAG, D)
 

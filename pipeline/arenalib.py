@@ -3,19 +3,17 @@ Shared plumbing for the live forecasters.
 
 - puts research/ on sys.path, so forecasters reuse the research feature/model code (no copies → no
   training–serving skew)
-- incremental cache updates of data/long/*.csv (fetch only the last few days, merge, atomic write)
+- no downloads: every input comes from the data lake (pipeline.lake.ingest is the only fetcher)
 """
 from __future__ import annotations
 import importlib.util, subprocess, sys, time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
-import pandas as pd
 
 PIPELINE = Path(__file__).resolve().parent
 ROOT = PIPELINE.parent
 RESEARCH = ROOT / "research"
 ARTIFACTS = PIPELINE / "artifacts"
-LONG = ROOT / "data" / "long"
 TZ = "Europe/Berlin"
 if str(RESEARCH) not in sys.path:
     sys.path.insert(0, str(RESEARCH))
@@ -35,59 +33,6 @@ def load_module(name: str, path: Path, argv: list[str] | None = None):
 
 def log(msg: str):
     print(f"[{datetime.now():%H:%M:%S}] {msg}", flush=True)
-
-
-def read_series(path: Path) -> pd.Series:
-    s = pd.read_csv(path, index_col=0, parse_dates=True).iloc[:, 0]
-    s.index = pd.to_datetime(s.index, utc=True); return s
-
-
-def update_series(path: Path, fetch, days_back: int = 3, until: date | None = None, retries: int = 3) -> pd.Series:
-    """Append fresh data to a cached UTC series: fetch(start, end) for [last cached day − days_back, until].
-    Overlapping values are replaced by the fresh ones (revisions)."""
-    import os
-    old = read_series(path)
-    if not downloads_enabled():
-        return old
-    start = (old.index.max().tz_convert(TZ) - pd.Timedelta(days=days_back)).normalize()
-    end = pd.Timestamp(until or date.today() + timedelta(days=1), tz=TZ)
-    for a in range(retries):
-        try:
-            new = fetch(start, end); break
-        except Exception as exc:
-            if a == retries - 1: raise
-            log(f"  {path.name}: {str(exc)[:80]} → retry in {30 * (a + 1)} s"); time.sleep(30 * (a + 1))
-    if isinstance(new, pd.DataFrame):
-        new = new.iloc[:, 0]
-    new.index = pd.to_datetime(new.index, utc=True)
-    s = pd.concat([old, new.dropna()]).sort_index(); s = s[~s.index.duplicated(keep="last")]
-    tmp = path.with_suffix(f".{os.getpid()}.tmp"); s.rename(old.name).to_csv(tmp); os.replace(tmp, path)
-    log(f"  {path.name}: {old.index.max():%Y-%m-%d %H:%M} → {s.index.max():%Y-%m-%d %H:%M} UTC")
-    return s
-
-
-def downloads_enabled() -> bool:
-    """False when the daily pipeline has already ingested into the lake and exported data/long
-    (PIPELINE_NO_DOWNLOAD=1): forecasters then rebuild their caches from local files only."""
-    import os
-    return os.environ.get("PIPELINE_NO_DOWNLOAD", "") != "1"
-
-
-def update_parquet(path: Path, fetch, D: date, days_back: int = 3) -> pd.DataFrame:
-    """Append fresh hourly weather-forecast archive rows (Open-Meteo previous runs) up to target day D + 1.
-    fetch(start_date, end_date) → DataFrame with the same columns."""
-    old = pd.read_parquet(path)
-    if not downloads_enabled():
-        return old
-    start = (old.index.max() - pd.Timedelta(days=days_back)).date()
-    new = fetch(start, D + timedelta(days=1))
-    missing = set(old.columns) - set(new.columns)
-    if missing:
-        raise RuntimeError(f"{path.name}: fresh download lacks {len(missing)} columns (point set changed?)")
-    d = pd.concat([old, new[old.columns]]).sort_index(); d = d[~d.index.duplicated(keep="last")]
-    tmp = path.with_suffix(".tmp.parquet"); d.to_parquet(tmp); tmp.replace(path)
-    log(f"  {path.name}: {old.index.max():%Y-%m-%d %H:%M} → {d.index.max():%Y-%m-%d %H:%M} UTC")
-    return d
 
 
 def cli(predict):

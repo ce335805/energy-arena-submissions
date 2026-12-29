@@ -11,7 +11,7 @@ drops in quarter-hours with negative prices / high solar, at the same forecast w
 best existing models (07 ensemble, 09) still make a systematic error in those hours (= exploitable).
 Prices: ENTSO-E day-ahead DE_LU (data lake, silver price.da.DE_LU). → <kind>/09_phys_resid/curtailment.png
 """
-import os, sys, numpy as np, pandas as pd
+import sys, numpy as np, pandas as pd
 from pathlib import Path
 sys.path.insert(0, "."); sys.path.insert(0, "..")
 import common as C, windphys as W

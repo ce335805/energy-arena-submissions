@@ -100,9 +100,10 @@ def refresh_data(D: date):
         A.log(f"  ENTSO-E prices failed ({str(exc)[:60]}) → Energy-Charts DE-LU")
         A.update_series(A.LONG / "da_price_entsoe.csv", lambda a, b: _energy_charts("DE-LU", a.date(), b.date()),
                         until=D + timedelta(days=1))
-    market_data.fuel(refresh=True)
-    _outages(D)
-    _neighbours(D)
+    if A.downloads_enabled():                           # else: the pipeline ingested + exported these already
+        market_data.fuel(refresh=True)
+        _outages(D)
+        _neighbours(D)
     C.build(False, refresh=True, until=D); C.build(True, refresh=True, until=D)
     A.mark_prepared("price", D)
 

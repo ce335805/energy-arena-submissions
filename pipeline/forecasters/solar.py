@@ -33,7 +33,7 @@ def refresh_data(D: date):
     pts = {c: (r.lat, r.lon, r.GW, r.region) for c, r in tab.iterrows()}
     A.update_parquet(A.LONG / "solar_mastr_grid_weather_dayahead.parquet",
                      lambda s, e: wf._download_points(pts, pvphys.VARS, s, e), D)
-    if C.wf.DAY1_LAST_HOUR == 14:                       # actuals = training target; price (wx6) needs only physics
+    if C.wf.DAY1_LAST_HOUR == 14 and A.downloads_enabled():   # actuals = training target; price (wx6) needs only physics
         try:
             entsoe_data.solar_entsoe(refresh=True)
         except Exception as exc:                        # ENTSO-E often overloaded: train on the cached days

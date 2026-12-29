@@ -47,6 +47,8 @@ def update_series(path: Path, fetch, days_back: int = 3, until: date | None = No
     Overlapping values are replaced by the fresh ones (revisions)."""
     from shared.history import _atomic_csv
     old = read_series(path)
+    if not downloads_enabled():
+        return old
     start = (old.index.max().tz_convert(TZ) - pd.Timedelta(days=days_back)).normalize()
     end = pd.Timestamp(until or date.today() + timedelta(days=1), tz=TZ)
     for a in range(retries):
@@ -64,10 +66,19 @@ def update_series(path: Path, fetch, days_back: int = 3, until: date | None = No
     return s
 
 
+def downloads_enabled() -> bool:
+    """False when the daily pipeline has already ingested into the lake and exported data/long
+    (PIPELINE_NO_DOWNLOAD=1): forecasters then rebuild their caches from local files only."""
+    import os
+    return os.environ.get("PIPELINE_NO_DOWNLOAD", "") != "1"
+
+
 def update_parquet(path: Path, fetch, D: date, days_back: int = 3) -> pd.DataFrame:
     """Append fresh hourly weather-forecast archive rows (Open-Meteo previous runs) up to target day D + 1.
     fetch(start_date, end_date) → DataFrame with the same columns."""
     old = pd.read_parquet(path)
+    if not downloads_enabled():
+        return old
     start = (old.index.max() - pd.Timedelta(days=days_back)).date()
     new = fetch(start, D + timedelta(days=1))
     missing = set(old.columns) - set(new.columns)

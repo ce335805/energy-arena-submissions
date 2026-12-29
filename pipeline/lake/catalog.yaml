@@ -26,15 +26,15 @@ series:
   wind_offshore.forecast.tso: {table: benchmarks, source: entsoe, dataset: wind_offshore_forecast_tso, unit: MW, resolution: 15min, known: "dayahead:18:00", model_input: false}
 
   price.da.DE_LU: {table: prices, source: entsoe, dataset: price_da_DE_LU, unit: EUR/MWh, resolution: 15min, known: "dayahead:13:00", fallback: [energycharts/price_da_DE_LU]}
-  price.da.FR:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
-  price.da.NL:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
-  price.da.BE:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
-  price.da.AT:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
-  price.da.CH:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
-  price.da.CZ:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
-  price.da.PL:    {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
-  price.da.DK_1:  {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
-  price.da.NO_2:  {table: prices, source: energycharts, dataset: price_da_neighbours, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.FR:    {table: prices, source: energycharts, dataset: price_da_FR, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.NL:    {table: prices, source: energycharts, dataset: price_da_NL, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.BE:    {table: prices, source: energycharts, dataset: price_da_BE, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.AT:    {table: prices, source: energycharts, dataset: price_da_AT, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.CH:    {table: prices, source: energycharts, dataset: price_da_CH, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.CZ:    {table: prices, source: energycharts, dataset: price_da_CZ, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.PL:    {table: prices, source: energycharts, dataset: price_da_PL, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.DK_1:  {table: prices, source: energycharts, dataset: price_da_DK_1, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
+  price.da.NO_2:  {table: prices, source: energycharts, dataset: price_da_NO_2, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
 
   fuel.gas_ttf: {table: market, source: yahoo, dataset: fuel, unit: EUR/MWh, resolution: 1D, known: "lag:22h"}
   fuel.co2:     {table: market, source: yahoo, dataset: fuel, unit: EUR/t,   resolution: 1D, known: "lag:22h"}

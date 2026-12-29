@@ -8,7 +8,7 @@ Live Wind forecasts (challenge 6 onshore, 64 offshore) = research wind 09_phys_r
 
 Steps: refresh both wind weather archives, SMARD wind actuals (the wind target), own load forecast for D →
 rebuild research/wind caches for BOTH kinds (rload needs both) → train → predict.
-Needs fresh solar caches (features.pkl ghi, 08 phys.pkl for rload) → run solar.py first (run.py does).
+Needs fresh solar caches (features.pkl ghi, 08 phys.pkl for rload) → run solar.py first (pipeline.daily does: solar before wind).
 """
 from __future__ import annotations
 import os, sys

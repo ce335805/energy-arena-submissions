@@ -6,12 +6,13 @@
 ```mermaid
 flowchart LR
     R["research/<br/>backtests, model choice"] -- "chosen config + training code" --> F["pipeline/forecasters/<br/>predict(day)"]
-    A["pipeline/artifacts/<br/>frozen fitted models"] --> F
-    D["fresh data<br/>ENTSO-E, Open-Meteo, market"] --> F
-    F --> H["energy-arena-participate/custom_model.py<br/>(thin shim → arena)"]
-    H --> P["pipeline/payloads/YYYY-MM-DD/"]
-    P -- "dry run: score later" --> S["pipeline/scores/"]
-    P -. "real submit (later)" .-> API["Energy Arena API"]
+    SRC["ENTSO-E, SMARD, Energy-Charts,<br/>Open-Meteo, Yahoo"] --> LAKE["data/ lake<br/>bronze → silver"]
+    LAKE --> F
+    F --> G["data/gold/forecasts<br/>+ run manifest"]
+    G --> QA["QA gate"] --> SUB["pipeline.submit<br/>(manual, y/N)"]
+    SUB --> API["Energy Arena API"]
+    LAKE -- "truth" --> SC["steps/score.py → data/gold/scores"]
+    G --> SC
 ```
 
 ## Layout
@@ -30,17 +31,19 @@ pipeline/
 ├── scheduler.py     catch-up runs before each deadline (− 45 min), for launchd
 ├── forecast_store.py  model_registry.py  features.py  manifest.py  infoset.py  challenges.py
 ├── tests/           pytest suite (python -m pytest from the repo root)
-├── run.py  submit_saved.py  score.py      old daily routine (until the cutover)
-└── artifacts/ payloads/ scores/ logs/     outputs of the old routine (git-ignored)
+├── dispatch.py      challenge id → forecaster subprocess, DST slot mapping, Arena payload
+├── arenalib.py      helpers shared by the forecasters (paths, legacy caches, logging)
+└── artifacts/ logs/ forecaster caches and logs (git-ignored); payloads/ scores/ hold old-routine outputs
 ```
 
 ## Rules
 
 - **Reuse research code, don't copy it.** Forecasters import feature and model code from `research/`
   so training and serving compute features identically (avoids training–serving skew).
-- **Dry run first.** Build and save payloads, score them against actuals for a few days, submit only when
-  live scores match the backtest.
-- **Only `custom_model.py` touches the starter repo.** It stays a thin dispatcher into `pipeline/`.
+- **A human presses the button.** `pipeline.daily` never submits; `pipeline.submit` sends only QA-passed
+  forecasts after a `[y/N]` confirmation. It is the only way forecasts leave this machine.
+- **The starter repo is a library, not a route.** `pipeline.submit` uses its challenge lookup; its own
+  `run_daily_submissions.py` route is retired (the local `custom_model.py` is a stub that raises).
 
 ## Targets and deadlines
 
@@ -54,7 +57,7 @@ pipeline/
 
 ## Running it
 
-New pipeline (side by side with the old routine until the cutover; never submits on its own):
+Nothing is ever submitted automatically:
 
 ```bash
 PY=energy-arena-participate/.venv/bin/python                  # from the repo root
@@ -66,37 +69,25 @@ $PY -m pipeline.report --date 2026-12-30                      # data/gold/runs/2
 sh pipeline/schedule/install.sh                               # optional: launchd 09:30 (price) + 13:00 (rest)
 ```
 
-Old routine (dry run by default):
-
-```bash
-cd pipeline
-../energy-arena-participate/.venv/bin/python run.py load solar wind      # ~17:00, targets of the 18:00 deadline
-../energy-arena-participate/.venv/bin/python run.py price                # ~11:00, 12:00 deadline (target = D+1 of the others)
-../energy-arena-participate/.venv/bin/python run.py load --date 2026-12-28 --no_refresh   # local re-test, cached data
-../energy-arena-participate/.venv/bin/python score.py --refresh          # score saved payloads once actuals exist
-```
-
-Sending: `python submit_saved.py 2026-12-29` submits the SAVED payloads of that day (exactly what was reviewed;
-checks open target + deadline). `run.py --submit` instead recomputes and sends in one go. Single forecasters can be run on
-their own, e.g. `python forecasters/solar.py 2026-12-28`.
+Single forecasters can be run on their own for debugging, e.g. `$PY pipeline/forecasters/solar.py 2026-12-28`.
 
 ## How a run works
 
 ```mermaid
 flowchart TB
-    RUN["run.py (per challenge)"] --> SB["starter: build_payload<br/>(anchoring, 96 slots)"]
-    SB --> SHIM["custom_model.py → dispatch.py"]
-    SHIM -->|"own process per target"| L["forecasters/load.py<br/>ENTSO-E load, temperature"]
-    SHIM --> S["forecasters/solar.py<br/>weather archives → pvlib physics → 10a net"]
-    SHIM --> W["forecasters/wind.py onshore|offshore<br/>weather → windphys → 09+RL net"]
-    SHIM --> P["forecasters/price.py<br/>solar+wind prepare (06:00 cutoff), prices,<br/>fuel, outages, neighbours → Chronos + MLP"]
+    DAILY["pipeline.daily"] --> ING["lake ingest → silver"] --> EXP["export bridge<br/>silver → data/long CSV"]
+    EXP --> DISP["dispatch.py (own process per target)"]
+    DISP --> L["forecasters/load.py<br/>ENTSO-E load, temperature"]
+    DISP --> S["forecasters/solar.py<br/>weather → pvlib physics → 10a net"]
+    DISP --> W["forecasters/wind.py onshore|offshore<br/>weather → windphys → 09+RL net"]
+    DISP --> P["forecasters/price.py<br/>prices, fuel, outages, neighbours<br/>→ Chronos + MLP"]
     S -. "solar caches (ghi, P_phys)" .-> W
-    L & S & W & P --> PAY["payloads/D/cNN_target.json"]
-    PAY --> SC["score.py → scores/scores.csv"]
+    L & S & W & P --> FS["data/gold/forecasts"] --> QA["QA gate → passed / blocked"]
 ```
 
-- Every forecaster first refreshes its raw data incrementally (only the last few days) and rebuilds the research
-  caches (`research/*/cache`), then trains on all days ≤ D−2 (≤ D−1 for price) and predicts D.
+- `pipeline.daily` runs the forecasters with `PIPELINE_NO_DOWNLOAD=1`: they read the CSVs the bridge wrote from
+  silver, rebuild the research caches (`research/*/cache`), then train on all days ≤ D−2 (≤ D−1 for price) and
+  predict D. (Their own download code is still there for standalone runs; to be removed.)
   Stamps in `artifacts/prepared/` prevent doing the refresh twice within 3 h (e.g. onshore + offshore).
 - Weather cutoff: 18:00 targets use day1 forecasts for hours ≤ 14:00 (default caches), price uses ≤ 06:00
   (`*_wx6` caches, `WX_DAY1_LAST=6`), exactly as in the backtests.
@@ -106,6 +97,7 @@ flowchart TB
 ## Known gaps / caveats
 
 - Only point forecasts; quantile / ensemble challenges are rejected by `dispatch.py` on purpose.
+- Price: on days when Energy-Charts is down, neighbour prices are missing and the price forecaster fails.
 - Load: temperature for D−1, D is a forecast here (backtest used actuals → expect ≈ +45 MW RMSE).
 - Price outages: REMIT API serves latest message versions (as in the backtest). Price inputs need the ENTSO-E
   load forecast for D, published ≤ 10:00 on D−1 → run price after 10:00.

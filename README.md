@@ -5,7 +5,7 @@ bidding zone: total load, solar, wind onshore/offshore and day-ahead price.
 
 ```
 ├── research/   offline: walk-forward backtests, model ladders, experiments   (research/README.md)
-└── pipeline/   live: daily forecasts and payloads for submission              (pipeline/README.md)
+└── pipeline/   live: data lake, daily forecasts, QA, submission              (pipeline/README.md)
 ```
 
 This repository contains code only. The data (downloaded from ENTSO-E, SMARD, Open-Meteo, Energy-Charts) lands in a
@@ -16,13 +16,13 @@ Setup: the scripts expect the official starter repo
 `pipeline/`. Its virtual environment (`energy-arena-participate/.venv`) is the one Python environment for everything,
 and its `.env` holds the API keys (`ARENA_API_KEY`, `ENTSOE_API_KEY`).
 
-## Daily routine (current)
+## Daily routine
 
 ```bash
-cd pipeline
-../energy-arena-participate/.venv/bin/python run.py                  # dry run: forecasts for tomorrow → payloads/<D>/
-../energy-arena-participate/.venv/bin/python submit_saved.py <D>     # submit the saved payloads (manual, explicit)
-../energy-arena-participate/.venv/bin/python score.py --refresh      # once the actuals are published
+PY=energy-arena-participate/.venv/bin/python               # from the repo root
+$PY -m pipeline.daily                                      # forecasts for tomorrow: ingest → predict → QA → report
+$PY -m pipeline.submit --date <D>                          # manual: shows the QA-passed forecasts, asks [y/N]
+$PY -m pipeline.steps.score                                # once the actuals are published
 ```
 
 The price challenge closes at 12:00, the others at 18:00 (Europe/Berlin, the day before the target day).

@@ -1,8 +1,7 @@
 """
-challenge_id → live forecaster. Called by energy-arena-participate/custom_model.py (thin shim).
+challenge_id → live forecaster (one subprocess per target), used by pipeline.daily; Arena payloads for pipeline.submit.
 
-Only the point challenges below are supported; any other challenge id raises, so the starter's
-run_daily_submissions.py can never send a baseline under our name by accident.
+Only the point challenges below are supported; any other challenge id raises.
 """
 from __future__ import annotations
 import os, subprocess, sys
@@ -41,19 +40,6 @@ POINT = {
     "64": ("wind_offshore", _run("wind.py", "offshore"), "MW"),
     "2": ("price", _run("price.py"), "EUR/MWh"),
 }
-REFRESH = {"on": True}          # run.py may switch data refresh off (e.g. for repeated local tests)
-
-
-def forecast(challenge_id: str, D: date) -> np.ndarray:
-    cid = str(challenge_id).strip()
-    if cid not in POINT:
-        raise RuntimeError(f"challenge {cid} is not handled by pipeline/ (supported: {sorted(POINT, key=int)})")
-    y = np.asarray(POINT[cid][1](D, REFRESH["on"]), dtype=float)
-    if y.shape != (96,) or not np.isfinite(y).all():
-        raise RuntimeError(f"challenge {cid}: forecast must be 96 finite values, got {y.shape}")
-    return y
-
-
 def to_local_slots(values, D: date) -> np.ndarray:
     """Models predict on a 96-slot local grid. Map it onto the real quarter-hours of D (starter / Arena DST rules):
     spring 92 (local 02:00–02:45 skipped), autumn 100 (02:00–02:45 reused for the repeated hour)."""
@@ -84,14 +70,3 @@ def payload_from_values(challenge_id: str, D: date, values) -> dict:
     start = datetime.combine(D, datetime.min.time(), ZoneInfo("Europe/Berlin")).isoformat()
     return {"challenge_id": cid, "target_start": start, "values": [round(float(x), 3) for x in y]}
 
-
-def build_payload(*, target_date: date, target_start, challenge_id: str, forecast_objective: str,
-                  tz_name: str = "Europe/Berlin", **_) -> dict:
-    """Starter hook (takes priority over transform_payload): we build the payload ourselves, so the starter's
-    SMARD baseline is never computed (it fails when SMARD is late and does not support every target)."""
-    cid = str(challenge_id).strip()
-    if str(forecast_objective).lower() not in ("point", "mean", ""):
-        raise RuntimeError(f"challenge {cid}: only point forecasts are supported ({forecast_objective})")
-    p = payload_from_values(cid, target_date, forecast(cid, target_date))
-    p["target_start"] = target_start.isoformat() if hasattr(target_start, "isoformat") else str(target_start)
-    return p

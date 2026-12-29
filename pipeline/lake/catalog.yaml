@@ -36,8 +36,8 @@ series:
   price.da.DK_1:  {table: prices, source: energycharts, dataset: price_da_DK_1, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
   price.da.NO_2:  {table: prices, source: energycharts, dataset: price_da_NO_2, unit: EUR/MWh, resolution: 1h, known: "dayahead:13:00"}
 
-  fuel.gas_ttf: {table: market, source: yahoo, dataset: fuel, unit: EUR/MWh, resolution: 1D, known: "lag:22h"}
-  fuel.co2:     {table: market, source: yahoo, dataset: fuel, unit: EUR/t,   resolution: 1D, known: "lag:22h"}
+  fuel.gas_ttf: {table: market, source: yahoo, dataset: gas_ttf, unit: EUR/MWh, resolution: 1D, known: "lag:22h"}
+  fuel.co2:     {table: market, source: yahoo, dataset: co2, unit: EUR/t,   resolution: 1D, known: "lag:22h"}
 
   # 8-city population-weighted temperature: archive values for the past, forecast values for the next days
   wx.temperature_2m.pop8:    {table: weather_temp, source: openmeteo, dataset: temp_long, unit: degC, resolution: 1h, known: "lag:1h"}

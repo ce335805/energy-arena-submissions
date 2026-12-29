@@ -100,7 +100,8 @@ def main(D: date, targets: list[str] | None = None, steps: list[str] | None = No
             for cid in cids:
                 t0 = pd.Timestamp.now(tz="UTC")
                 try:
-                    v = np.asarray(fcs[cid](D), dtype=float)
+                    from .dispatch import to_local_slots
+                    v = to_local_slots(fcs[cid](D), D)          # 96-slot model grid → 92/96/100 real slots
                     issued = pd.Timestamp.now(tz="UTC")
                     forecast_store.save_forecast(run.run_id, cid, run.challenges[cid]["model_id"], D, v, issued)
                     values[cid] = v
